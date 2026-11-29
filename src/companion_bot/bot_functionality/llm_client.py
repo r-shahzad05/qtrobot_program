@@ -1,6 +1,6 @@
-import os
+
 from pathlib import Path
-from ollama import Client,chat
+from ollama import Client
 
 
 class llm_client:
@@ -36,13 +36,15 @@ class llm_client:
 
         response = result.message.content
 
-        if "</think>" in response:
-            response = response.rsplit("</think>",1)[-1].strip()
+        
 
        
 
         if not response:
             raise ValueError("LLM returned an empty response")
+
+        if "</think>" in response:
+            response = response.rsplit("</think>",1)[-1].strip()
 
         parts = response.split(",", 3)
         if len(parts) == 4:
