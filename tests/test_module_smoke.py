@@ -101,34 +101,20 @@ class FakeFuture:
 
 class LLMClientTests(unittest.TestCase):
     def setUp(self):
-        openai = install_module("openai")
-        openai.OpenAI = MagicMock
-        dotenv = install_module("dotenv")
-        dotenv.load_dotenv = MagicMock()
-        os.environ["openAI_api_key"] = "test-key"
+        ollama = install_module("ollama")
+        self.ollama_client = MagicMock()
+        ollama.Client = MagicMock(return_value=self.ollama_client)
         sys.modules.pop("llm_client", None)
         self.module = importlib.import_module("llm_client")
-
-    def tearDown(self):
-        os.environ.pop("openAI_api_key", None)
-
-    def test_missing_api_key_raises(self):
-        os.environ.pop("openAI_api_key", None)
-        with self.assertRaises(ValueError):
-            self.module.llm_client()
 
     def test_generate_response_parses_llm_format(self):
         client = self.module.llm_client()
         completion = types.SimpleNamespace(
-            choices=[
-                types.SimpleNamespace(
-                    message=types.SimpleNamespace(
-                        content="0,happy,wave,Hello there"
-                    )
-                )
-            ]
+            message=types.SimpleNamespace(
+                content="0,happy,wave,Hello there"
+            )
         )
-        client.client.chat.completions.create = MagicMock(
+        client.client.chat = MagicMock(
             return_value=completion
         )
 
@@ -150,6 +136,11 @@ class LLMClientTests(unittest.TestCase):
                 os.chdir(old_cwd)
 
         self.assertEqual(response, ("Hello there", "happy", "wave"))
+        client.client.chat.assert_called_once()
+        self.assertEqual(
+            client.client.chat.call_args.kwargs["model"],
+            "deepseek-r1:8b",
+        )
 
 
 class CameraTests(unittest.TestCase):
