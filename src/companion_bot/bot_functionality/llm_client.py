@@ -1,18 +1,14 @@
 import os
 from pathlib import Path
-from openai import OpenAI
-from dotenv import load_dotenv
+from ollama import Client,chat
 
 
 class llm_client:
     def __init__(self):
         self.module_dir = Path(__file__).resolve().parent
-        load_dotenv(self.module_dir / ".env")
-        self.api_key = os.getenv("openAI_api_key")
-        if self.api_key is None:
-            raise ValueError("API key is not set")
+        self.model = "deepseek-r1:8b"
+        self.client = Client(host="http://localhost:11434")
         
-        self.client = OpenAI(api_key=self.api_key)
 
 
 # when caling this use self.latest_emotion to get the detected emotion.
@@ -36,13 +32,14 @@ class llm_client:
 
         user_input = f"Detected Emotion = {detected_emotion},  User input = {user_text}"
 
-        comp = self.client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=[{"role":"system","content":llm_input}, {"role":"user", "content":user_input}],
+        result = self.client.chat(model=self.model, messages=[{"role":"system","content": llm_input}, {"role":"user", "content": user_input}])
 
-        )
+        response = result.message.content
 
-        response = comp.choices[0].message.content
+        if "</think>" in response:
+            response = response.rsplit("</think>",1)[-1].strip()
+
+       
 
         if not response:
             raise ValueError("LLM returned an empty response")

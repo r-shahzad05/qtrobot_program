@@ -1,53 +1,52 @@
-import rclpy
-from qtrobot_interfaces.srv import FaceEmotionShow, GestureFilePlay,TtsEngineSayText
+import rospy
+from qt_gesture_controller.srv import gesture_play
+from qt_robot_interface.srv import speech_say, emotion_show
 
 class QT_controller:
-    def __init__(self, node):
-        self.node = node
+    def __init__(self):
 
-        self.speech_client = node.create_client(TtsEngineSayText,"/qtrobot/tts/engine/say/text")
-
-        self.emotion_client = node.create_client(FaceEmotionShow, "/qtrobot/face/emotion/show")
-
-        self.gesture_client = node.create_client(GestureFilePlay, "/qtrobot/gesture/file/play")
+        self.play_gesture = rospy.ServiceProxy('/qt_robot/gesture/play', gesture_play)
+        self.say_speech = rospy.ServiceProxy('/qt_robot/speech/say', speech_say)
+        self.emotion = rospy.ServiceProxy('/qt_robot/emotion/show', emotion_show)
 
     def say_text(self, text):
-        request = TtsEngineSayText.Request(text=text)
 
-        # wait for client to be open
-        if not self.speech_client.wait_for_service(timeout_sec=30.0):                
-            print("Speech service unavailable")
+        try:
+            rospy.wait_for_service('/qt_robot/speech/say', timeout=5.0)
+            res = self.say_speech(text)
+            if not res.status:
+                print(f"Could not say text, {text}")
+        except (rospy.ROSException, rospy.ServiceException) as exc:
+            rospy.logerr(f"Speech service has failed, {exc}")
             return None
-
-        future = self.speech_client.call_async(request)
-
-        rclpy.spin_until_future_complete(self.node, future)
-        return future.result()
-
+        
+        return res
 
     def show_emotion(self, emotion):
-        request = FaceEmotionShow.Request(emotion=emotion, speed=0.0)
-        
-    
-        if not self.emotion_client.wait_for_service(timeout_sec=30.0):
-            print("Emotion service unavailable")
-            return None                    
-                
-        future = self.emotion_client.call_async(request)
-        
-        rclpy.spin_until_future_complete(self.node, future)
-        
-        return future.result()
+
+        try:
+            rospy.wait_for_service('/qt_robot/emotion/show', timeout=5.0)
+            res = self.emotion(emotion)
+            if not res.status:
+                print(f"Could not show emotion, {emotion}")
+        except (rospy.ROSException, rospy.ServiceException) as exc:
+            rospy.logerr(f"Emotion service has failed, {exc}")
+            return None
+
+        return res
+
+
     
     def show_gesture(self, gesture):
-        request = GestureFilePlay.Request(gesture=gesture, speed_factor=1.0)
 
-        if not self.gesture_client.wait_for_service(timeout_sec=30.0):                    
-            print("Service unavailable")
+        try:
+            rospy.wait_for_service('/qt_robot/gesture/play', timeout=5.0)
+            res = self.play_gesture(gesture, 1.0)
+            if not res.status:
+                print(f"Could not play gesture {gesture}")
+        except (rospy.ROSException, rospy.ServiceException) as exc:
+            rospy.logerr(f"Gesture service has failed, {exc}")
             return None
         
-        future = self.gesture_client.call_async(request)
         
-        rclpy.spin_until_future_complete(self.node, future)
-        
-        return future.result()
+        return res
