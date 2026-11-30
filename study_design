@@ -1,0 +1,127 @@
+Uses the ROS enviornment
+
+https://github.com/luxai-qtrobot/tutorials/tree/master/examples
+example codes for different functions
+
+need ubuntu to make it work so lab vm
+Conversation history is supported officially but is outdated/ can bbe done witho both online and offline llms
+uses visk or riva for the speech recognition engine
+https://github.com/luxai-qtrobot/tutorials/tree/master/examples/conversation_with_memory
+
+https://github.com/luxai-qtrobot/tutorials/tree/master/examples
+
+
+maybe do emotions using deepface
+qtrobot can take pictures
+https://docs.luxai.com/docs/modules/camera
+
+Article on older adults perceptions on chatbots
+Enam, M. A., Murmu, C., & Dixon, E. (2025). 
+“Artificial Intelligence - Carrying us into the Future”: A Study of Older Adults’ Perceptions of LLM-Based Chatbots. 
+International Journal of Human–Computer Interaction, 41(21), 13747–13770. 
+https://doi.org/10.1080/10447318.2025.2476710
+
+Numerous independent studies have provided evidence indicating that both minor and severe depression are prevalent among individuals residing in nursing homes.
+Kramer, D., Allgaier, A.-K., Fejtkova, S., Mergl, R., & Hegerl, U. 
+(2009). Depression in Nursing Homes: Prevalence, recognition, and treatment. The International Journal of Psychiatry inMedicine, 39(4), 345–358. 
+https://doi.org/10.2190/PM.39.4.a
+
+Tesky, V. A., Schall, A., Schulze, U., Stangier, U., Oswald, F., Knopf, M., König, J., Blettner, M., Arens, E., & Pantel, J. (2019). 
+Depression in the nursing home: A cluster-randomized stepped-wedge study to probe the effectiveness of a novel case management approach to improve treatment (the DAVOS project). Trials, 20(1), 424. 
+https://doi.org/10.1186/s13063-019-3534-x
+
+World Health Organisation warns that loneliness is one of the problems that threaten the mental health of older people.
+World Health Organization. (2015). World report on ageing and health. 
+Geneva: WHO. https://apps.who.int/iris/bitstream/handle/10665/186463/9789240694811_eng.pdf?sequence=1
+
+Social isolation and loneliness have been linked to increased risk for heart disease and stroke, type 2 diabetes, depression and anxiety, addiction, suicidality and self-harm, dementia and early mortality by 26%
+CDC. (2023). Loneliness and social isolation linked to serious health conditions. 
+Available from https://www.cdc.gov/aging/publications/features/lonely-older-adults.html
+
+communication personas
+
+research question could be what type of robot will create the strongest sense of companionship/connection
+with residents in a care home. Does baseline loneliness influence what the prefer
+
+study flows
+
+chatbot: elderly will have to initiate conversation and will have to steer the discussion/topics
+could be that during the study we give them a few scenarios like tell robot about your day.
+or tell robot what your plans are
+or tell robot about your family.
+will have conversation history.
+will ask participants if there is any important info they want the robot knowing before study to put into so that chat flows better
+
+reactionbot: elderly will initiate conversation. will not try to keep conversation going
+Only reacts with small sentences, gestures and sound effects and faces. The study will have the same as chatbot
+during the study we give them a few scenarios like tell robot about your day.
+or tell robot what your plans are
+or tell robot about your family.
+
+Storybot: robot will initiate and ask aboyut random stories from elderly.
+try to get the elderly to speak up and talk.
+Tell the robot to ask about stuff like first job or what their childhood was like
+robot will talk minimally and will not try to add to the conversation.
+will do sound effects to convey to particiapant that it is listening and gestures
+Go through two prompts with elderly and then ask about opinion
+will trac important info
+
+checkinbot: will ask elderly throughout the dat how they are feeling
+dont really know how the study flow will be
+
+Coachbot: will have preloaded wellness excersises like breathing excersises or
+meditation excersies
+elderly will do them in the study, like 2-3 and see how they are feeling afterwards
+also ask how they are feeling before scale of 1-5
+
+Gamebot: have the robot and elderly play games
+elderly will initiate and they will play 2-3 pre selected games together
+
+all studies will ask the elderly how they are feeling before and after the study
+
+could be multiday so that the robots are fresh everyday and hey might not get tired of it after 1 session
+could influence results
+
+general flow though, will work in a single and multiday tests
+
+Pre study prep
+Get them to take the UCLA 3 point measure test to grasp how lonely they feel
+interview them about what they get up to and how many people they talk/interact with in a day
+ask participants on their familiarity with chatbots/robots that they can talk too
+
+
+split participants into two group that will see the robots in different order
+
+first bot
+they go through 2-3 scenarios with the robot. depending on what bots we choose
+they do a questionnare afterwards about their feeling on the robot
+
+there will be a break in between to reset and get the elderly back into a neutral state
+they will do a likert scale thing after each robot
+
+second bot
+they go through 2-3 scenarios with the robot. depending on what bots we choose
+they do a questionnare afterwards about their feeling on the robot
+
+after study
+Give them the almere questionaree to see theor acceptance maybe shorten it to the questions that are relavant to experiment
+interview/focus group on their opinions on the bots in genral and how they feel
+
+likert scale will be
+
+enjoyment with the robot
+would they want to interact with it again
+how easy it was to talk/converse with the robot
+how relaxed they felt with the robot
+If they felt better after talking to it
+if the robot felt friendly
+
+
+optional sentence they could write into about the robot
+
+if multiday then pre and post scenario mood rating just a scale from 1-5
+
+collect speaking time in each scenario, response latency and the amount of back and forward during it.
+check the participants engegemnt and not it down. facial expressions and general tone and posture during each scenario
+
+ask them at the end which one they would prefer and why.
