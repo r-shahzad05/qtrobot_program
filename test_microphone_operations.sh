@@ -81,7 +81,7 @@ def on_transcription(text):
 
 
 rospy.init_node("qtrobot_microphone_test")
-microphone = QT_mic_operations(on_transcription)
+microphone = QT_mic_operations(on_transcription, debug=True)
 rospy.loginfo("Listening to QTrobot microphone topics")
 rospy.spin()
 PY

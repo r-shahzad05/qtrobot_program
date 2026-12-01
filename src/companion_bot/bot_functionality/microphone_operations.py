@@ -13,10 +13,17 @@ import threading
 
 class QT_mic_operations:
 
-    def __init__(self, on_transcription: Callable[[str], None]):
+    def __init__(
+        self,
+        on_transcription: Callable[[str], None],
+        debug: bool = False,
+    ):
         self.on_transcription = on_transcription
+        self.debug = debug
 
         self.recording = False
+        self.last_speaking_state = None
+        self.audio_messages_received = 0
 
         self.audio_buffer = []
 
@@ -50,6 +57,10 @@ class QT_mic_operations:
         self.audio_input = rospy.Subscriber('/qt_respeaker_app/channel0', AudioData, self.record_audio, queue_size=50)
 
     def detect_audio_then_record(self, msg: Bool):
+        if self.debug and msg.data != self.last_speaking_state:
+            print(f"Microphone speaking state: {msg.data}", flush=True)
+            self.last_speaking_state = msg.data
+
         finished = False
         with self.audio_lock:
             if msg.data and not self.recording:
@@ -65,15 +76,30 @@ class QT_mic_operations:
         
 
     def record_audio(self, msg: AudioData):
+        audio_bytes = bytes(msg.data)
         with self.audio_lock:
+            self.audio_messages_received += 1
+            message_count = self.audio_messages_received
+            recording = self.recording
             if self.recording:
-                self.audio_buffer.append(bytes(msg.data))
- 
+                self.audio_buffer.append(audio_bytes)
+
+        if self.debug and (
+            message_count == 1 or message_count % 100 == 0
+        ):
+            print(
+                f"Audio topic: message {message_count}, "
+                f"{len(audio_bytes)} bytes, recording={recording}",
+                flush=True,
+            )
 
     def finish_recording(self):
         with self.audio_lock:
             audio_data = b"".join(self.audio_buffer)
             self.audio_buffer.clear()
+
+        if self.debug:
+            print(f"Captured {len(audio_data)} audio bytes", flush=True)
 
         if not audio_data:
             rospy.logwarn("No audio bytes received during the speech event")
@@ -95,6 +121,8 @@ class QT_mic_operations:
         recogniser.AcceptWaveform(audio_data)
         final_result = recogniser.FinalResult()
         rospy.loginfo("Vosk final result: %s", final_result)
+        if self.debug:
+            print(f"Vosk raw output: {final_result}", flush=True)
         text = json.loads(final_result).get("text", "").strip()
 
         if text:
