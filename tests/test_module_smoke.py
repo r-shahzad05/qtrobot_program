@@ -216,8 +216,6 @@ class MicrophoneTests(unittest.TestCase):
     def test_recording_starts_stops_and_buffers_audio(self):
         mic = object.__new__(self.module.QT_mic_operations)
         mic.recording = False
-        mic.debug = False
-        mic.audio_messages_received = 0
         mic.audio_buffer = []
         import threading
 
@@ -240,8 +238,6 @@ class MicrophoneTests(unittest.TestCase):
         mic.finish_recording.assert_called_once()
 
     def test_finish_recording_returns_and_logs_vosk_result(self):
-        from contextlib import redirect_stdout
-        from io import StringIO
         import threading
         from unittest.mock import patch
 
@@ -254,25 +250,21 @@ class MicrophoneTests(unittest.TestCase):
         mic.sample_rate = 16000
         mic.model = object()
         mic.on_transcription = MagicMock()
-        mic.debug = True
 
         final_result = '{"text": "hello qtrobot"}'
         recogniser = MagicMock()
         recogniser.FinalResult.return_value = final_result
-        output = StringIO()
 
-        with redirect_stdout(output):
-            with patch.object(self.module.wave, "open"):
-                with patch.object(
-                    self.module,
-                    "KaldiRecognizer",
-                    return_value=recogniser,
-                ):
-                    text = mic.finish_recording()
+        with patch.object(self.module.wave, "open"):
+            with patch.object(
+                self.module,
+                "KaldiRecognizer",
+                return_value=recogniser,
+            ):
+                text = mic.finish_recording()
 
         self.assertEqual(text, "hello qtrobot")
         mic.on_transcription.assert_called_once_with("hello qtrobot")
-        self.assertIn(f"Vosk raw output: {final_result}", output.getvalue())
         self.module.rospy.loginfo.assert_called_once_with(
             "Vosk final result: %s",
             final_result,
