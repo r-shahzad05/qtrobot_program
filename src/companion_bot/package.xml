@@ -11,12 +11,12 @@
 
   <depend>audio_common_msgs</depend>
   <depend>cv_bridge</depend>
-  <depend>qt_gesture_controller</depend>
-  <depend>qt_robot_interface</depend>
   <depend>rospy</depend>
   <depend>sensor_msgs</depend>
   <depend>std_msgs</depend>
 
+  <exec_depend>qt_gesture_controller</exec_depend>
+  <exec_depend>qt_robot_interface</exec_depend>
   <exec_depend>python3</exec_depend>
 
   <export/>
