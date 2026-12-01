@@ -10,7 +10,7 @@ if [[ ! -x "${python_bin}" ]]; then
     exit 1
 fi
 
-exec "${python_bin}" -c '
+exec "${python_bin}" -B -c '
 import sys
 import tempfile
 from pathlib import Path

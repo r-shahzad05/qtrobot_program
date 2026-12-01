@@ -1,0 +1,29 @@
+<launch>
+  <arg name="greeting" default="Hello, I am your companion bot." />
+  <arg name="speak_on_start" default="true" />
+  <arg name="camera_topic" default="/camera/color/image_raw" />
+
+  <node
+    pkg="companion_bot"
+    type="companion_bot_node.py"
+    name="companion_bot"
+    output="screen">
+    <env name="PYTHONDONTWRITEBYTECODE" value="1" />
+    <param name="greeting" value="$(arg greeting)" />
+    <param name="speak_on_start" value="$(arg speak_on_start)" />
+  </node>
+
+  <node
+    pkg="companion_bot"
+    type="camera_operations_ros1.py"
+    name="face_detector"
+    output="screen">
+    <env name="PYTHONDONTWRITEBYTECODE" value="1" />
+    <param name="image_topic" value="$(arg camera_topic)" />
+    <param name="analysis_interval" value="0.5" />
+    <param
+      name="emotion_topic"
+      value="/companion_bot/detected_emotion"
+    />
+  </node>
+</launch>

@@ -1,8 +1,9 @@
 # ROS/catkin build products
-ROS_file/build/
-ROS_file/devel/
-ROS_file/install/
-ROS_file/log/
+build/
+devel/
+install/
+log/
+src/CMakeLists.txt
 
 # Python
 __pycache__/

@@ -12,6 +12,7 @@ if [[ ! -f "${ros_setup}" ]]; then
 fi
 
 source "${ros_setup}"
+export PYTHONDONTWRITEBYTECODE=1
 
 if [[ -n "${CATKIN_SETUP:-}" ]]; then
     if [[ ! -f "${CATKIN_SETUP}" ]]; then

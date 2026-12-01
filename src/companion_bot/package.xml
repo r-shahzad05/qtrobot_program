@@ -1,20 +1,23 @@
 <?xml version="1.0"?>
-<package format="3">
+<package format="2">
   <name>companion_bot</name>
   <version>0.1.0</version>
-  <description>Starter companion-bot node for LuxAI QTrobot.</description>
+  <description>ROS 1 companion-bot nodes for LuxAI QTrobot.</description>
 
   <maintainer email="rayyanshahzad05@users.noreply.github.com">Rayyan Shahzad</maintainer>
   <license>Apache-2.0</license>
 
-  <buildtool_depend>ament_cmake</buildtool_depend>
-  <buildtool_depend>ament_cmake_python</buildtool_depend>
-  <depend>rclpy</depend>
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>audio_common_msgs</depend>
+  <depend>cv_bridge</depend>
+  <depend>qt_gesture_controller</depend>
+  <depend>qt_robot_interface</depend>
+  <depend>rospy</depend>
+  <depend>sensor_msgs</depend>
   <depend>std_msgs</depend>
-  <depend>qtrobot_interfaces</depend>
+
   <exec_depend>python3</exec_depend>
 
-  <export>
-    <build_type>ament_cmake</build_type>
-  </export>
+  <export/>
 </package>

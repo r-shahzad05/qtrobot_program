@@ -1,7 +1,3 @@
-# links to get microphone things 
-# https://docs.luxai.com/docs/v3/api_ros2#microphone
-# https://docs.luxai.com/docs/v3/tutorials/ros2/microphone
-
 import rospy
 from audio_common_msgs.msg import AudioData
 from std_msgs.msg import Bool

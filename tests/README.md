@@ -1,22 +1,20 @@
 # Companion bot tests
 
-## Mocked smoke tests
+## Mocked tests
 
-Run these without QTPC hardware:
+Run the unit tests that do not require QTrobot hardware or a ROS master:
 
 ```bash
-cd /path/to/companion_bot
-python3 -m unittest discover -s tests -p "test_module_smoke.py" -v
+python3 -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-## Individual QTPC hardware tests
+## QTrobot hardware tests
 
-After sourcing ROS and the companion-bot workspace, run one module at a time:
+Source ROS 1 and the catkin workspace, then run one module at a time:
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-source ~/ros2_ws/install/setup.bash
-source /path/to/companion_bot/ROS_file/install/setup.bash
+source /opt/ros/noetic/setup.bash
+source /path/to/companion_bot/devel/setup.bash
 
 python3 tests/qtpc_individual_tests.py --module tts
 python3 tests/qtpc_individual_tests.py --module camera
@@ -26,6 +24,6 @@ python3 tests/qtpc_individual_tests.py --module services
 python3 tests/qtpc_individual_tests.py --module all
 ```
 
-Set `VOSK_MODEL_PATH` if the Vosk model is stored outside this project.
-LLM tests require `openAI_api_key` in the project environment or the module
-`bot_functionality/.env` file.
+Set `VOSK_MODEL_PATH` if the Vosk model is stored outside the project. The
+camera test expects `/companion_bot/detected_emotion`; start the camera node
+or the full launch file in another terminal first.

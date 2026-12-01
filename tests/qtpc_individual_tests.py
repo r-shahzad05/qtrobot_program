@@ -1,23 +1,31 @@
 #!/usr/bin/env python3
 
 import argparse
-import os
 import sys
-import time
+import tempfile
 from pathlib import Path
 
-import rclpy
-from rclpy.node import Node
+import rospy
 from std_msgs.msg import String
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-BOT_PATH = PROJECT_ROOT / "src" / "companion_bot" / "bot_functionality"
-sys.path.insert(0, str(BOT_PATH))
+sys.dont_write_bytecode = True
 
-from copilot_emotion_gesturelister_QT import QTrobotController
-from llm_client import llm_client
-from microphone_operations import QT_mic_operations
-from qt_controller import QT_controller
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PACKAGE_SOURCE = PROJECT_ROOT / "src"
+BOT_PATH = PACKAGE_SOURCE / "companion_bot" / "bot_functionality"
+
+sys.path.insert(0, str(PACKAGE_SOURCE))
+
+from companion_bot.bot_functionality.llm_client import llm_client
+from companion_bot.bot_functionality.microphone_operations import (
+    QT_mic_operations,
+)
+from companion_bot.bot_functionality.qt_controller import QT_controller
+
+
+def ensure_ros_node():
+    if not rospy.core.is_initialized():
+        rospy.init_node("qtpc_individual_tests", anonymous=True)
 
 
 def ok(name, detail=""):
@@ -29,9 +37,8 @@ def fail(name, detail):
 
 
 def test_tts():
-    rclpy.init()
-    node = Node("qtpc_tts_test")
-    robot = QT_controller(node)
+    ensure_ros_node()
+    robot = QT_controller()
 
     try:
         result = robot.say_text("QTPC text to speech test")
@@ -39,110 +46,91 @@ def test_tts():
             fail("TTS", "speech service unavailable")
         else:
             ok("TTS", "speech service returned a result")
-    except Exception as error:
+    except (rospy.ROSException, rospy.ServiceException) as error:
         fail("TTS", error)
-    finally:
-        node.destroy_node()
-        rclpy.shutdown()
 
 
 def test_services():
-    rclpy.init()
-    node = Node("qtpc_service_test")
-    controller = QTrobotController(node)
+    ensure_ros_node()
+    services = (
+        "/qt_robot/speech/say",
+        "/qt_robot/emotion/show",
+        "/qt_robot/gesture/play",
+    )
 
-    try:
-        emotions = controller.list_emotions()
-        gestures = controller.list_gestures()
-        ok("Emotion list", ", ".join(emotions) if emotions else "no emotions returned")
-        ok("Gesture list", ", ".join(gestures) if gestures else "no gestures returned")
-
-        robot = QT_controller(node)
-        emotion = "neutral" if "neutral" in emotions else (emotions[0] if emotions else None)
-        gesture = gestures[0] if gestures else None
-
-        if emotion:
-            emotion_result = robot.show_emotion(emotion)
-            ok("Emotion command", emotion) if emotion_result is not None else fail("Emotion command", "service unavailable")
-        if gesture:
-            gesture_result = robot.show_gesture(gesture)
-            ok("Gesture command", gesture) if gesture_result is not None else fail("Gesture command", "service unavailable")
-    except Exception as error:
-        fail("QT service test", error)
-    finally:
-        node.destroy_node()
-        rclpy.shutdown()
+    for service in services:
+        try:
+            rospy.wait_for_service(service, timeout=5.0)
+            ok("QTrobot service", service)
+        except rospy.ROSException as error:
+            fail("QTrobot service", f"{service}: {error}")
 
 
 def test_camera():
-    rclpy.init()
-    node = Node("qtpc_camera_test")
+    ensure_ros_node()
     received = []
-    subscription = node.create_subscription(
-        String,
+    subscriber = rospy.Subscriber(
         "/companion_bot/detected_emotion",
+        String,
         lambda message: received.append(message.data),
-        10,
+        queue_size=10,
     )
 
     print("Camera test running. Look at the robot camera for 15 seconds.", flush=True)
-    end_time = time.monotonic() + 15.0
-    while time.monotonic() < end_time:
-        rclpy.spin_once(node, timeout_sec=0.5)
+    rospy.sleep(15.0)
+    subscriber.unregister()
 
-    subscription.destroy()
     if received:
         ok("Camera/emotion", f"received emotions: {', '.join(sorted(set(received)))}")
     else:
-        fail("Camera/emotion", "no emotion message received; check the camera node and gateway")
-
-    node.destroy_node()
-    rclpy.shutdown()
+        fail("Camera/emotion", "no emotion message received; check the camera node and image topic")
 
 
 def test_microphone():
-    rclpy.init()
-    node = Node("qtpc_microphone_test")
+    ensure_ros_node()
     transcriptions = []
+    QT_mic_operations(lambda text: transcriptions.append(text))
 
-    try:
-        mic = QT_mic_operations(
-            node,
-            lambda text: transcriptions.append(text),
+    print("Microphone test running. Say a short sentence within 20 seconds.", flush=True)
+    rospy.sleep(20.0)
+
+    if transcriptions:
+        ok("Microphone/speech recognition", transcriptions[-1])
+    else:
+        fail(
+            "Microphone/speech recognition",
+            "no transcription; check microphone topics and VOSK_MODEL_PATH",
         )
-        print("Microphone test running. Say a short sentence within 20 seconds.", flush=True)
-        end_time = time.monotonic() + 20.0
-        while time.monotonic() < end_time:
-            rclpy.spin_once(node, timeout_sec=0.5)
-
-        if transcriptions:
-            ok("Microphone/speech recognition", transcriptions[-1])
-        else:
-            fail(
-                "Microphone/speech recognition",
-                "no transcription; speak, then check microphone topics and VOSK_MODEL_PATH",
-            )
-    except Exception as error:
-        fail("Microphone/speech recognition", error)
-    finally:
-        node.destroy_node()
-        rclpy.shutdown()
 
 
 def test_llm():
     try:
         client = llm_client()
-        history = BOT_PATH / "conversation_history.txt"
-        result, emotion, gesture = client.generate_response(
-            "This is a QTPC module test.",
-            "neutral",
-            str(history),
-        )
+        with tempfile.TemporaryDirectory(prefix="companion-bot-llm-test-") as temp_dir:
+            temp_path = Path(temp_dir)
+            (temp_path / "bot_personality.txt").write_text(
+                (BOT_PATH / "bot_personality.txt").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            (temp_path / "important_memories.txt").write_text(
+                "",
+                encoding="utf-8",
+            )
+            history = temp_path / "conversation_history.txt"
+            history.write_text("", encoding="utf-8")
+            client.module_dir = temp_path
+
+            response, emotion, gesture = client.generate_response(
+                "This is a QTPC module test.",
+                "neutral",
+                str(history),
+            )
+
         ok(
             "LLM",
-            f"response={result!r}, emotion={emotion}, gesture={gesture}",
+            f"response={response!r}, emotion={emotion}, gesture={gesture}",
         )
-    except Exception as error:
+    except (OSError, ValueError) as error:
         fail("LLM", error)
 
 
@@ -167,6 +155,7 @@ def main():
     args = parser.parse_args()
 
     if args.module == "all":
+        ensure_ros_node()
         for name, test in MODULE_TESTS.items():
             print(f"\n=== {name.upper()} ===", flush=True)
             test()

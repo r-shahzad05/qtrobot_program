@@ -7,6 +7,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock
 
+sys.dont_write_bytecode = True
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 BOT_PATH = PROJECT_ROOT / "src" / "companion_bot" / "bot_functionality"
@@ -22,6 +24,15 @@ def install_module(name, **attributes):
 
 
 def install_ros_stubs():
+    rospy = install_module("rospy")
+    rospy.ROSException = type("ROSException", (Exception,), {})
+    rospy.ServiceException = type("ServiceException", (Exception,), {})
+    rospy.ServiceProxy = MagicMock()
+    rospy.wait_for_service = MagicMock()
+    rospy.logerr = MagicMock()
+    rospy.logwarn = MagicMock()
+    rospy.Subscriber = MagicMock()
+
     rclpy = install_module("rclpy")
     rclpy.init = MagicMock()
     rclpy.shutdown = MagicMock()
@@ -47,7 +58,24 @@ def install_ros_stubs():
     std_msgs = install_module("std_msgs")
     std_msgs_msg = install_module("std_msgs.msg")
     std_msgs_msg.String = type("String", (), {})
+    std_msgs_msg.Bool = type("Bool", (), {})
     std_msgs.msg = std_msgs_msg
+
+    audio_common_msgs = install_module("audio_common_msgs")
+    audio_common_msgs_msg = install_module("audio_common_msgs.msg")
+    audio_common_msgs_msg.AudioData = type("AudioData", (), {})
+    audio_common_msgs.msg = audio_common_msgs_msg
+
+    qt_robot_interface = install_module("qt_robot_interface")
+    qt_robot_interface_srv = install_module("qt_robot_interface.srv")
+    qt_robot_interface_srv.speech_say = type("speech_say", (), {})
+    qt_robot_interface_srv.emotion_show = type("emotion_show", (), {})
+    qt_robot_interface.srv = qt_robot_interface_srv
+
+    qt_gesture_controller = install_module("qt_gesture_controller")
+    qt_gesture_controller_srv = install_module("qt_gesture_controller.srv")
+    qt_gesture_controller_srv.gesture_play = type("gesture_play", (), {})
+    qt_gesture_controller.srv = qt_gesture_controller_srv
 
     qtrobot_interfaces = install_module("qtrobot_interfaces")
     qtrobot_msg = install_module("qtrobot_interfaces.msg")
@@ -188,27 +216,23 @@ class MicrophoneTests(unittest.TestCase):
         mic = object.__new__(self.module.QT_mic_operations)
         mic.recording = False
         mic.audio_buffer = []
-        mic.node = types.SimpleNamespace(get_logger=MagicMock())
+        import threading
+
+        mic.audio_lock = threading.Lock()
+        mic.finish_recording = MagicMock()
         mic.detect_audio_then_record(
-            types.SimpleNamespace(activity=True)
+            types.SimpleNamespace(data=True)
         )
-        mic.sample_rate = 16000
-        mic.sample_width = 2
-        mic.channels = 1
         mic.record_audio(
             types.SimpleNamespace(
-                sample_rate=16000,
-                sample_width=2,
-                channels=1,
                 data=b"\x01\x02",
             )
         )
         self.assertTrue(mic.recording)
         self.assertEqual(mic.audio_buffer, [b"\x01\x02"])
 
-        mic.finish_recording = MagicMock()
         mic.detect_audio_then_record(
-            types.SimpleNamespace(activity=False)
+            types.SimpleNamespace(data=False)
         )
         mic.finish_recording.assert_called_once()
 
@@ -226,23 +250,27 @@ class ControllerTests(unittest.TestCase):
             call_async=MagicMock(return_value=FakeFuture()),
         )
 
-    def test_qt_controller_builds_service_requests(self):
-        speech = self.make_client()
-        emotion = self.make_client()
-        gesture = self.make_client()
-        node = types.SimpleNamespace(
-            create_client=MagicMock(
-                side_effect=[speech, emotion, gesture]
-            )
+    def test_qt_controller_calls_ros1_services(self):
+        speech = MagicMock(return_value=types.SimpleNamespace(status=True))
+        emotion = MagicMock(return_value=types.SimpleNamespace(status=True))
+        gesture = MagicMock(return_value=types.SimpleNamespace(status=True))
+        sys.modules["rospy"].ServiceProxy = MagicMock(
+            side_effect=[gesture, speech, emotion]
         )
-        sys.modules["rclpy"].spin_until_future_complete = MagicMock()
 
-        controller = self.controller_module.QT_controller(node)
+        controller = self.controller_module.QT_controller()
         result = controller.say_text("Hello")
 
-        self.assertIsNone(result)
-        speech.wait_for_service.assert_called_once()
-        speech.call_async.assert_called_once()
+        self.assertTrue(result.status)
+        speech.assert_called_once_with("Hello")
+        controller.show_emotion("happy")
+        emotion.assert_called_once_with("happy")
+        controller.show_gesture("wave")
+        gesture.assert_called_once_with("wave", 1.0)
+        sys.modules["rospy"].wait_for_service.assert_any_call(
+            "/qt_robot/speech/say",
+            timeout=5.0,
+        )
 
     def test_robot_list_controller_handles_missing_service(self):
         module = importlib.import_module(
