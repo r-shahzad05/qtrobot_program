@@ -29,6 +29,7 @@ def install_ros_stubs():
     rospy.ServiceException = type("ServiceException", (Exception,), {})
     rospy.ServiceProxy = MagicMock()
     rospy.wait_for_service = MagicMock()
+    rospy.loginfo = MagicMock()
     rospy.logerr = MagicMock()
     rospy.logwarn = MagicMock()
     rospy.Subscriber = MagicMock()
@@ -235,6 +236,39 @@ class MicrophoneTests(unittest.TestCase):
             types.SimpleNamespace(data=False)
         )
         mic.finish_recording.assert_called_once()
+
+    def test_finish_recording_returns_and_logs_vosk_result(self):
+        import threading
+        from unittest.mock import patch
+
+        mic = object.__new__(self.module.QT_mic_operations)
+        mic.audio_buffer = [b"\x00\x00"]
+        mic.audio_lock = threading.Lock()
+        mic.output_path = "unused.wav"
+        mic.channels = 1
+        mic.sample_width = 2
+        mic.sample_rate = 16000
+        mic.model = object()
+        mic.on_transcription = MagicMock()
+
+        final_result = '{"text": "hello qtrobot"}'
+        recogniser = MagicMock()
+        recogniser.FinalResult.return_value = final_result
+
+        with patch.object(self.module.wave, "open"):
+            with patch.object(
+                self.module,
+                "KaldiRecognizer",
+                return_value=recogniser,
+            ):
+                text = mic.finish_recording()
+
+        self.assertEqual(text, "hello qtrobot")
+        mic.on_transcription.assert_called_once_with("hello qtrobot")
+        self.module.rospy.loginfo.assert_called_once_with(
+            "Vosk final result: %s",
+            final_result,
+        )
 
 
 class ControllerTests(unittest.TestCase):

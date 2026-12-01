@@ -76,8 +76,8 @@ class QT_mic_operations:
             self.audio_buffer.clear()
 
         if not audio_data:
-            rospy.logwarn("No audio recieved")
-            return
+            rospy.logwarn("No audio bytes received during the speech event")
+            return ""
 
         try:
             with wave.open(self.output_path, "wb") as wav:
@@ -85,20 +85,25 @@ class QT_mic_operations:
                 wav.setsampwidth(self.sample_width)
                 wav.setframerate(self.sample_rate)
                 wav.writeframes(audio_data)
-        except(OSError, wave.Error) as exc:
-            rospy.logerr("Could not write ecorded audio %s", exc)
-            return
+        except (OSError, wave.Error) as exc:
+            rospy.logerr("Could not write recorded audio: %s", exc)
+            return None
 
 
         recogniser = KaldiRecognizer(self.model, self.sample_rate)
         recogniser.SetWords(True)
         recogniser.AcceptWaveform(audio_data)
-        text = json.loads(recogniser.FinalResult()).get("text", "").strip()
+        final_result = recogniser.FinalResult()
+        rospy.loginfo("Vosk final result: %s", final_result)
+        text = json.loads(final_result).get("text", "").strip()
 
         if text:
             self.on_transcription(text)
-        
-        
+        else:
+            rospy.logwarn(
+                "Vosk returned no transcription for %d audio bytes",
+                len(audio_data),
+            )
 
-
+        return text
             
