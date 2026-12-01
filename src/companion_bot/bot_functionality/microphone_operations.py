@@ -75,7 +75,7 @@ class QT_mic_operations:
             audio_data = b"".join(self.audio_buffer)
             self.audio_buffer.clear()
 
-        if not AudioData:
+        if not audio_data:
             rospy.logwarn("No audio recieved")
             return
 
