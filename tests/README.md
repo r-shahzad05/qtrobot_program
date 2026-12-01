@@ -54,3 +54,14 @@ python3 tests/qtpc_individual_tests.py --module all
 Set `VOSK_MODEL_PATH` if the Vosk model is stored outside the project. The
 camera test expects `/companion_bot/detected_emotion`; start the camera node
 or the full launch file in another terminal first.
+
+To directly test QTrobot speech, face emotion, and gesture services:
+
+```bash
+./test_qtrobot_actions.sh
+```
+
+By default this says a short test sentence and uses `QT/happy` for both
+emotion and gesture. Set `QTROBOT_TEST_SPEECH`, `QTROBOT_TEST_EMOTION`, or
+`QTROBOT_TEST_GESTURE` to change those values; use names available on the
+robot. Set `QTROBOT_SETUP` if the QTrobot workspace setup file is elsewhere.
