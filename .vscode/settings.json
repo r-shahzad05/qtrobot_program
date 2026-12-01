@@ -11,5 +11,6 @@
         "devel": true,
         "install": true,
         "log": true
-    }
+    },
+    "cmake.sourceDirectory": "/home/qtrobot/Desktop/Third Year Projects/Rayyan/qtrobot_program/src"
 }
