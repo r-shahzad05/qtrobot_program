@@ -1,5 +1,32 @@
 # Companion bot tests
 
+## AI-only setup and checks
+
+The following setup does not build the ROS workspace or require a camera:
+
+```bash
+./setup_ai_tests.sh
+```
+
+It installs the Python requirements, downloads the Vosk model and Ollama
+`deepseek-r1:8b` model, and initializes DeepFace's emotion weights. Ollama
+must be installed and running first.
+
+Test the components individually:
+
+```bash
+.venv/bin/python tests/test_deepseek.py
+.venv/bin/python tests/test_vosk.py
+.venv/bin/python tests/test_vosk.py /path/to/mono-16-bit.wav
+.venv/bin/python tests/test_deepface.py
+.venv/bin/python tests/test_deepface.py /path/to/image.jpg
+```
+
+The DeepSeek check needs the Ollama service running. The Vosk check loads the
+model and optionally transcribes a WAV file. The DeepFace check uses a synthetic
+image by default or analyzes a supplied local image. None of these checks
+starts ROS or accesses a camera.
+
 ## Mocked tests
 
 Run the unit tests that do not require QTrobot hardware or a ROS master:
