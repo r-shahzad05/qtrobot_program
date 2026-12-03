@@ -27,6 +27,25 @@ model and optionally transcribes a WAV file. The DeepFace check uses a synthetic
 image by default or analyzes a supplied local image. None of these checks
 starts ROS or accesses a camera.
 
+To capture from the computer's own microphone and test the captured audio with
+Vosk:
+
+```bash
+./test_vosk_microphone.sh
+```
+
+The script records six seconds at 16 kHz, mono, 16-bit PCM by default. Speak
+while recording; set `AUDIO_DEVICE` or `RECORD_SECONDS` to adjust the capture,
+pass `--save-wav FILE` to keep the captured audio, or pass `--wav FILE` to test
+an existing recording. It reports the selected Python/Vosk/model, WAV format,
+and signal level before transcribing. This tests local microphone capture and
+Vosk independently of ROS; on QTPC, use
+`./test_microphone_operations.sh` to test the ROS microphone topics and app
+integration. The QTPC node saves the last captured speech to
+`~/current_speech.wav`; test that audio directly with
+`./test_vosk_microphone.sh --wav ~/current_speech.wav` to separate Vosk/model
+problems from ROS topic delivery.
+
 ## Mocked tests
 
 Run the unit tests that do not require QTrobot hardware or a ROS master:
