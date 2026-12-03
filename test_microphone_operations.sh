@@ -32,8 +32,8 @@ if ! command -v python3 >/dev/null 2>&1; then
     exit 1
 fi
 
-if [[ ! -d "${vosk_model_path}" ]]; then
-    echo "Vosk model directory not found: ${vosk_model_path}" >&2
+if [[ ! -f "${vosk_model_path}/am/final.mdl" ]]; then
+    echo "Vosk model not found or incomplete: ${vosk_model_path}" >&2
     echo "Set VOSK_MODEL_PATH to the installed model directory." >&2
     exit 1
 fi
@@ -59,20 +59,32 @@ check_topic_type() {
     fi
 }
 
-check_topic_type "/qt_respeaker_app/is_speaking" "std_msgs/Bool"
 check_topic_type "/qt_respeaker_app/channel0" "audio_common_msgs/AudioData"
 
-export PYTHONPATH="${PYTHONPATH:+${PYTHONPATH}:}${project_root}/src"
+export PYTHONPATH="${project_root}/src${PYTHONPATH:+:${PYTHONPATH}}"
 export VOSK_MODEL_PATH="${vosk_model_path}"
 
-echo "Microphone test ready. Speak to QTrobot; press Ctrl-C to stop."
+echo "Microphone test ready. Speak to QTrobot, then pause for two seconds."
+echo "The final transcript should appear after two seconds without recognized text."
+echo "Press Ctrl-C to stop."
 
 python3 - <<'PY'
+import math
+import sys
+import time
+from array import array
+
 import rospy
+from audio_common_msgs.msg import AudioData
 
 from companion_bot.bot_functionality.microphone_operations import (
     QT_mic_operations,
 )
+
+level_started = time.monotonic()
+level_sum_squares = 0
+level_sample_count = 0
+level_peak = 0
 
 
 def on_transcription(text):
@@ -80,8 +92,41 @@ def on_transcription(text):
     rospy.loginfo("Microphone transcription received")
 
 
+def report_audio_level(message):
+    global level_started, level_sum_squares, level_sample_count, level_peak
+
+    samples = array("h")
+    samples.frombytes(bytes(message.data))
+    if sys.byteorder == "big":
+        samples.byteswap()
+    if samples:
+        level_peak = max(level_peak, max(abs(sample) for sample in samples))
+        level_sum_squares += sum(sample * sample for sample in samples)
+        level_sample_count += len(samples)
+
+    if time.monotonic() - level_started >= 2.0:
+        rms = math.sqrt(level_sum_squares / level_sample_count) if level_sample_count else 0
+        rospy.loginfo("Microphone signal: peak=%d, RMS=%.1f", level_peak, rms)
+        if level_peak == 0:
+            rospy.logwarn("Microphone topic is receiving silent audio")
+        level_started = time.monotonic()
+        level_sum_squares = 0
+        level_sample_count = 0
+        level_peak = 0
+
+
 rospy.init_node("qtrobot_microphone_test")
 microphone = QT_mic_operations(on_transcription)
-rospy.loginfo("Listening to QTrobot microphone topics")
+rospy.loginfo(
+    "Ignoring audio below RMS %d (16-bit PCM scale)",
+    microphone.min_audio_rms,
+)
+audio_level_subscriber = rospy.Subscriber(
+    "/qt_respeaker_app/channel0",
+    AudioData,
+    report_audio_level,
+    queue_size=50,
+)
+rospy.loginfo("Listening continuously to /qt_respeaker_app/channel0")
 rospy.spin()
 PY

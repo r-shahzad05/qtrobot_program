@@ -27,24 +27,28 @@ model and optionally transcribes a WAV file. The DeepFace check uses a synthetic
 image by default or analyzes a supplied local image. None of these checks
 starts ROS or accesses a camera.
 
-To capture from the computer's own microphone and test the captured audio with
-Vosk:
+To continuously feed the computer's microphone into the project's
+`QT_mic_operations` implementation (without requiring ROS), run:
 
 ```bash
 ./test_vosk_microphone.sh
 ```
 
-The script records six seconds at 16 kHz, mono, 16-bit PCM by default. Speak
-while recording; set `AUDIO_DEVICE` or `RECORD_SECONDS` to adjust the capture,
-pass `--save-wav FILE` to keep the captured audio, or pass `--wav FILE` to test
-an existing recording. It reports the selected Python/Vosk/model, WAV format,
-and signal level before transcribing. This tests local microphone capture and
-Vosk independently of ROS; on QTPC, use
-`./test_microphone_operations.sh` to test the ROS microphone topics and app
-integration. The QTPC node saves the last captured speech to
-`~/current_speech.wav`; test that audio directly with
-`./test_vosk_microphone.sh --wav ~/current_speech.wav` to separate Vosk/model
-problems from ROS topic delivery.
+Speak, then pause. The test prints changing partial hypotheses and sends each
+final transcript after two seconds without recognized text. Set `AUDIO_DEVICE`
+to select an ALSA capture device, or pass `--save-wav FILE` to save the full
+recording. It reports input signal levels every two seconds and warns if the
+microphone is silent. Audio below `VOSK_MIN_AUDIO_RMS` (default `3000`) is
+ignored; lower it if quiet speech is being filtered or raise it if background
+noise still produces words. Set it to `0` to disable the gate. Pass `--wav FILE`
+to run the separate offline Vosk check.
+
+On QTPC, use `./test_microphone_operations.sh` to run the ROS-backed
+implementation. It listens to `/qt_respeaker_app/channel0`; speak and pause
+for two seconds to see each final transcript. It also reports topic signal
+levels and the active RMS threshold. Set `VOSK_MIN_AUDIO_RMS` if QTPC has a
+different noise floor. The test no longer requires
+`/qt_respeaker_app/is_speaking`.
 
 ## Mocked tests
 

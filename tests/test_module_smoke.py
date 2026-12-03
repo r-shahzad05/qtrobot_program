@@ -213,62 +213,109 @@ class MicrophoneTests(unittest.TestCase):
         sys.modules.pop("microphone_operations", None)
         self.module = importlib.import_module("microphone_operations")
 
-    def test_recording_starts_stops_and_buffers_audio(self):
-        mic = object.__new__(self.module.QT_mic_operations)
-        mic.recording = False
-        mic.audio_buffer = []
+    def make_microphone(self, partial_result='{"partial": "hello"}'):
         import threading
 
-        mic.audio_lock = threading.Lock()
-        mic.finish_recording = MagicMock()
-        mic.detect_audio_then_record(
-            types.SimpleNamespace(data=True)
-        )
-        mic.record_audio(
-            types.SimpleNamespace(
-                data=b"\x01\x02",
-            )
-        )
-        self.assertTrue(mic.recording)
-        self.assertEqual(mic.audio_buffer, [b"\x01\x02"])
-
-        mic.detect_audio_then_record(
-            types.SimpleNamespace(data=False)
-        )
-        mic.finish_recording.assert_called_once()
-
-    def test_finish_recording_returns_and_logs_vosk_result(self):
-        import threading
-        from unittest.mock import patch
-
         mic = object.__new__(self.module.QT_mic_operations)
-        mic.audio_buffer = [b"\x00\x00"]
         mic.audio_lock = threading.Lock()
-        mic.output_path = "unused.wav"
-        mic.channels = 1
-        mic.sample_width = 2
+        mic.min_audio_rms = 3000
+        mic.silence_start = None
+        mic.completed_segments = []
+        mic.new_partial = ""
+        mic.recording = True
+        mic.final_text = ""
+        mic.time_block = 2.0
         mic.sample_rate = 16000
         mic.model = object()
         mic.on_transcription = MagicMock()
+        mic.recogniser = MagicMock()
+        mic.recogniser.AcceptWaveform.return_value = False
+        mic.recogniser.PartialResult.return_value = partial_result
+        return mic
 
-        final_result = '{"text": "hello qtrobot"}'
-        recogniser = MagicMock()
-        recogniser.FinalResult.return_value = final_result
+    def test_silence_gate_does_not_send_quiet_audio_to_vosk(self):
+        from array import array
 
-        with patch.object(self.module.wave, "open"):
+        mic = self.make_microphone()
+        quiet_audio = array("h", [2800] * 400).tobytes()
+
+        mic.record_audio(types.SimpleNamespace(data=quiet_audio))
+
+        mic.recogniser.AcceptWaveform.assert_not_called()
+        self.assertIsNone(mic.silence_start)
+
+    def test_speech_level_audio_reaches_vosk(self):
+        from array import array
+        from unittest.mock import patch
+
+        mic = self.make_microphone()
+        speech_audio = array("h", [3500] * 400).tobytes()
+
+        with patch.object(self.module.time, "monotonic", return_value=10.0):
+            mic.record_audio(types.SimpleNamespace(data=speech_audio))
+
+        mic.recogniser.AcceptWaveform.assert_called_once_with(speech_audio)
+        self.assertEqual(mic.silence_start, 10.0)
+
+    def test_new_partial_text_starts_recognition_timeout(self):
+        from array import array
+        from unittest.mock import patch
+
+        mic = self.make_microphone()
+        speech_audio = array("h", [3000] * 400).tobytes()
+        with patch.object(self.module.time, "monotonic", return_value=10.0):
+            mic.record_audio(types.SimpleNamespace(data=speech_audio))
+
+        self.assertEqual(mic.silence_start, 10.0)
+        self.assertEqual(mic.new_partial, "hello")
+        self.module.rospy.loginfo.assert_called_once_with(
+            "Live transcription: %s",
+            "hello",
+        )
+
+    def test_unchanged_partial_does_not_restart_timeout(self):
+        from array import array
+        from unittest.mock import patch
+
+        mic = self.make_microphone()
+        speech_audio = array("h", [3000] * 400).tobytes()
+        message = types.SimpleNamespace(data=speech_audio)
+
+        with patch.object(self.module.time, "monotonic", return_value=10.0):
+            mic.record_audio(message)
+        clock = MagicMock()
+        with patch.object(self.module.time, "monotonic", clock):
+            mic.record_audio(message)
+
+        clock.assert_not_called()
+        self.assertEqual(mic.silence_start, 10.0)
+
+    def test_silence_timeout_finalizes_and_calls_callback_once(self):
+        from threading import Lock
+        from unittest.mock import patch
+
+        mic = self.make_microphone()
+        mic.audio_lock = Lock()
+        mic.silence_start = 10.0
+        mic.completed_segments = ["hello"]
+        mic.recogniser.FinalResult.return_value = '{"text": "world"}'
+        fresh_recogniser = MagicMock()
+
+        with patch.object(self.module.time, "monotonic", return_value=11.99):
+            mic.check_silence(None)
+        mic.recogniser.FinalResult.assert_not_called()
+
+        with patch.object(self.module.time, "monotonic", return_value=12.0):
             with patch.object(
                 self.module,
                 "KaldiRecognizer",
-                return_value=recogniser,
+                return_value=fresh_recogniser,
             ):
-                text = mic.finish_recording()
+                mic.check_silence(None)
 
-        self.assertEqual(text, "hello qtrobot")
-        mic.on_transcription.assert_called_once_with("hello qtrobot")
-        self.module.rospy.loginfo.assert_called_once_with(
-            "Vosk final result: %s",
-            final_result,
-        )
+        mic.on_transcription.assert_called_once_with("hello world")
+        self.assertIsNone(mic.silence_start)
+        fresh_recogniser.SetWords.assert_called_once_with(True)
 
 
 class ControllerTests(unittest.TestCase):

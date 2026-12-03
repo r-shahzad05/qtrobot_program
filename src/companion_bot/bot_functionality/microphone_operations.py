@@ -2,12 +2,15 @@ import rospy
 from audio_common_msgs.msg import AudioData
 from std_msgs.msg import Bool
 from vosk import Model, KaldiRecognizer
-import wave
+from array import array
 import json
+import math
 import os
 from pathlib import Path
+import sys
 from typing import Callable
 import threading
+import time
 
 # update so that it takes 2 second recording and transcribes them and adds to a string and if there is one empty/noting transcribeable window it finialises the string
 # and sends it to the robot
@@ -19,13 +22,7 @@ class QT_mic_operations:
 
         self.recording = False
 
-        self.audio_buffer = []
-
         self.audio_lock = threading.Lock()
-
-        self.output_path = str(
-           Path.home() / "current_speech.wav"
-        )
 
         default_model = (
             Path(__file__).resolve().parents[3]
@@ -44,69 +41,125 @@ class QT_mic_operations:
 
         self.channels = 1
 
+        self.min_audio_rms = int(os.getenv("VOSK_MIN_AUDIO_RMS", "2200"))
+        if not 0 <= self.min_audio_rms <= 20000:
+            raise ValueError("VOSK_MIN_AUDIO_RMS must be between 0 and 20000")
+
+        self.time_block = 2
+
+        self.final_text = ""
+
+        self.recogniser = KaldiRecognizer(self.model, self.sample_rate)
+        
+        self.recogniser.SetWords(True)
+
+        self.completed_segments = []
+
+        self.silence_start = None
+
+        self.speech_timer = rospy.Timer(rospy.Duration(0.1), self.check_silence)
+
+        self.new_partial =""
+
 
 
         #Ros expects a messagetype, topicname,callback function, queue depth
-        self.speech_detector = rospy.Subscriber("/qt_respeaker_app/is_speaking", Bool, self.detect_audio_then_record, queue_size=10)
         self.audio_input = rospy.Subscriber('/qt_respeaker_app/channel0', AudioData, self.record_audio, queue_size=50)
 
     def detect_audio_then_record(self, msg: Bool):
-        finished = False
         with self.audio_lock:
-            if msg.data and not self.recording:
-                self.audio_buffer.clear()
+            if msg.data:
                 self.recording = True
-            elif not msg.data and self.recording:
-                self.recording = False
-                finished = True
+                self.silence_start = None
+            elif self.recording and self.silence_start is None:
+                self.silence_start = time.monotonic()
 
-        if finished:
-            self.finish_recording()
+
 
         
 
     def record_audio(self, msg: AudioData):
+        partial_log = None
+
         with self.audio_lock:
-            if self.recording:
-                self.audio_buffer.append(bytes(msg.data))
 
-    def finish_recording(self):
+            audio_data = bytes(msg.data)
+
+            if not audio_data:
+                return
+
+            if len(audio_data) % 2:
+                rospy.logwarn("Ignoring audio chunk not aligned to 16-bit samples")
+                return
+
+            samples = array("h")
+            samples.frombytes(audio_data)
+            if sys.byteorder == "big":
+                samples.byteswap()
+            rms = math.sqrt(
+                sum(sample * sample for sample in samples) / len(samples)
+            )
+            if rms < self.min_audio_rms:
+                self.new_partial = ""
+                return
+
+            if self.recogniser.AcceptWaveform(audio_data):
+                result = json.loads(self.recogniser.Result())
+                text  =result.get("text", "").strip()
+                if text:
+                    self.completed_segments.append(text)
+                    self.silence_start = time.monotonic()
+                self.new_partial = ""
+
+            else:
+                result = json.loads(self.recogniser.PartialResult())
+                partial = result.get("partial", "").strip()
+
+                if partial:
+                    if partial != self.new_partial:
+                        self.silence_start = time.monotonic()
+                        self.new_partial = partial
+                        partial_log = partial
+                else:
+                    self.new_partial = ""
+
+        if partial_log:
+            rospy.loginfo("Live transcription: %s", partial_log)
+
+
+    def check_silence(self, _event):
         with self.audio_lock:
-            audio_data = b"".join(self.audio_buffer)
-            self.audio_buffer.clear()
+            if self.silence_start is None:
+                return
 
-        if not audio_data:
-            rospy.logwarn("No audio bytes received during the speech event")
-            return ""
+            elapsed = time.monotonic() - self.silence_start
 
-        try:
-            with wave.open(self.output_path, "wb") as wav:
-                wav.setnchannels(self.channels)
-                wav.setsampwidth(self.sample_width)
-                wav.setframerate(self.sample_rate)
-                wav.writeframes(audio_data)
-        except (OSError, wave.Error) as exc:
-            rospy.logerr("Could not write recorded audio: %s", exc)
-            return None
+            if elapsed < self.time_block:
+                return
 
+            result = json.loads(self.recogniser.FinalResult())
 
-        recogniser = KaldiRecognizer(self.model, self.sample_rate)
-        recogniser.SetWords(True)
-        recogniser.AcceptWaveform(audio_data)
-        final_result = recogniser.FinalResult()
+            final_segment = result.get("text", "").strip()
 
+            if final_segment:
+                self.completed_segments.append(final_segment)
 
-        print(f"Vosk raw output : {final_result}")
+            text = " ".join(self.completed_segments).strip()
 
-        text = json.loads(final_result).get("text", "").strip()
+            self.completed_segments.clear()
+            self.silence_start = None
+            self.recording = False
+            self.new_partial = ""
+            self.final_text = text
 
-        if not text:
-            print("recognised no words")
-            return
-
-
-        print(f"transcription: {text}")
-        self.on_transcription(text)
-
-        return text
+            self.recogniser = KaldiRecognizer(self.model, self.sample_rate)
             
+            self.recogniser.SetWords(True)
+
+        if text:
+            self.on_transcription(text)
+        else:                
+            rospy.logwarn("No words detected in speech")
+
+
+        
