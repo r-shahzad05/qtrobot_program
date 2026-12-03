@@ -93,4 +93,6 @@ ROS 1 package locations it uses. Project source paths are added after the
 sourced ROS paths so they do not shadow ROS packages. Set `QTROBOT_PYTHON` to
 the Python executable from the ROS 1 environment if the default `python3` is
 not the one used by ROS. Set `QTROBOT_SETUP` if the QTrobot ROS 1 workspace
-setup file is elsewhere.
+setup file is elsewhere. The script confirms that the `.srv` definitions exist
+in the ROS package source, then checks the generated Python service bindings;
+the `.srv` files themselves are definitions, not importable Python modules.

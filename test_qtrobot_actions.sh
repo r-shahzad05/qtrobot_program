@@ -44,12 +44,28 @@ echo "Testing QTrobot speech, emotion, and gesture services."
 echo "Ensure the robot's arms and surrounding area are clear."
 echo "Using Python: ${python_bin}"
 
-for ros_package in qt_robot_interface qt_gesture_controller; do
-    if ! package_source="$(rospack find "${ros_package}" 2>&1)"; then
-        echo "ROS package not found: ${ros_package}: ${package_source}" >&2
+if ! qt_robot_interface_source="$(rospack find qt_robot_interface 2>&1)"; then
+    echo "ROS package not found: qt_robot_interface: ${qt_robot_interface_source}" >&2
+    exit 1
+fi
+
+if ! qt_gesture_controller_source="$(rospack find qt_gesture_controller 2>&1)"; then
+    echo "ROS package not found: qt_gesture_controller: ${qt_gesture_controller_source}" >&2
+    exit 1
+fi
+
+echo "ROS package qt_robot_interface: ${qt_robot_interface_source}"
+echo "ROS package qt_gesture_controller: ${qt_gesture_controller_source}"
+
+for service_file in \
+    "${qt_robot_interface_source}/srv/emotion_show.srv" \
+    "${qt_robot_interface_source}/srv/speech_say.srv" \
+    "${qt_gesture_controller_source}/srv/gesture_play.srv"; do
+    if [[ ! -f "${service_file}" ]]; then
+        echo "ROS service definition not found: ${service_file}" >&2
         exit 1
     fi
-    echo "ROS package ${ros_package}: ${package_source}"
+    echo "ROS service definition: ${service_file}"
 done
 
 "${python_bin}" - <<'PY'

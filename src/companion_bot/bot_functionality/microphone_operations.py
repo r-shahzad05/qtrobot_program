@@ -9,7 +9,8 @@ from pathlib import Path
 from typing import Callable
 import threading
 
-
+# update so that it takes 2 second recording and transcribes them and adds to a string and if there is one empty/noting transcribeable window it finialises the string
+# and sends it to the robot
 
 class QT_mic_operations:
 
