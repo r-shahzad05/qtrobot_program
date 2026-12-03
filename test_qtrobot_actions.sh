@@ -20,8 +20,18 @@ fi
 source "${ros_setup}"
 source "${qtrobot_setup}"
 
-if ! command -v python3 >/dev/null 2>&1; then
+if [[ -n "${QTROBOT_PYTHON:-}" ]]; then
+    python_bin="${QTROBOT_PYTHON}"
+elif command -v python3 >/dev/null 2>&1; then
+    python_bin="$(command -v python3)"
+else
     echo "python3 is unavailable." >&2
+    exit 1
+fi
+
+if [[ ! -x "${python_bin}" ]]; then
+    echo "QTrobot Python interpreter is not executable: ${python_bin}" >&2
+    echo "Set QTROBOT_PYTHON to the Python interpreter used by ROS 1." >&2
     exit 1
 fi
 
@@ -31,5 +41,42 @@ export QTROBOT_TEST_GESTURE="${QTROBOT_TEST_GESTURE:-QT/happy}"
 
 echo "Testing QTrobot speech, emotion, and gesture services."
 echo "Ensure the robot's arms and surrounding area are clear."
+echo "Using Python: ${python_bin}"
 
-python3 "${project_root}/tests/qtpc_individual_tests.py" --module actions
+"${python_bin}" - <<'PY'
+import importlib
+
+rospy = importlib.import_module("rospy")
+qt_gesture_controller = importlib.import_module("qt_gesture_controller")
+qt_robot_interface = importlib.import_module("qt_robot_interface")
+
+
+def module_location(module):
+    location = getattr(module, "__file__", None)
+    if location is None:
+        location = ", ".join(getattr(module, "__path__", ())) or "<unknown>"
+    return location
+
+
+print(f"rospy: {module_location(rospy)}")
+print(f"qt_robot_interface: {module_location(qt_robot_interface)}")
+print(f"qt_gesture_controller: {module_location(qt_gesture_controller)}")
+
+qt_gesture_srv = importlib.import_module("qt_gesture_controller.srv")
+qt_robot_srv = importlib.import_module("qt_robot_interface.srv")
+
+print(f"qt_robot_interface.srv: {module_location(qt_robot_interface.srv)}")
+print(
+    "qt_gesture_controller.srv: "
+    f"{module_location(qt_gesture_srv)}"
+)
+_ = (
+    qt_gesture_srv.gesture_play,
+    qt_robot_srv.emotion_show,
+    qt_robot_srv.speech_say,
+)
+
+print("QTrobot ROS 1 service imports succeeded.")
+PY
+
+"${python_bin}" "${project_root}/tests/qtpc_individual_tests.py" --module actions

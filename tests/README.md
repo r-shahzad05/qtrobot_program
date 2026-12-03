@@ -82,10 +82,13 @@ To test QTrobot speech, face emotion, and gesture actions using the project's
 ./test_qtrobot_actions.sh
 ```
 
-This runs the `actions` module in `qtpc_individual_tests.py`, which calls
+This is for the robot's ROS 1 environment. It runs the `actions` module in
+`qtpc_individual_tests.py`, which calls
 `QT_controller.say_text`, `QT_controller.show_emotion`, and
 `QT_controller.show_gesture`. By default it says a short test sentence and
 uses `QT/happy` for both emotion and gesture. Set `QTROBOT_TEST_SPEECH`,
 `QTROBOT_TEST_EMOTION`, or `QTROBOT_TEST_GESTURE` to change those values; use
-names available on the robot. Set `QTROBOT_SETUP` if the QTrobot workspace
-setup file is elsewhere.
+names available on the robot. The script prints which Python interpreter and
+ROS 1 package locations it uses. Set `QTROBOT_PYTHON` to the Python executable
+from the ROS 1 environment if the default `python3` is not the one used by ROS.
+Set `QTROBOT_SETUP` if the QTrobot ROS 1 workspace setup file is elsewhere.
