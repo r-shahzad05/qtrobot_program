@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -48,6 +49,46 @@ def test_tts():
             ok("TTS", "speech service returned a result")
     except (rospy.ROSException, rospy.ServiceException) as error:
         fail("TTS", error)
+
+
+def test_actions():
+    ensure_ros_node()
+    robot = QT_controller()
+    actions = (
+        (
+            "Speech",
+            robot.say_text,
+            os.environ.get(
+                "QTROBOT_TEST_SPEECH",
+                "Hello, this is a QTrobot speech test.",
+            ),
+        ),
+        (
+            "Emotion",
+            robot.show_emotion,
+            os.environ.get("QTROBOT_TEST_EMOTION", "QT/happy"),
+        ),
+        (
+            "Gesture",
+            robot.show_gesture,
+            os.environ.get("QTROBOT_TEST_GESTURE", "QT/wave"),
+        ),
+    )
+    failures = 0
+
+    for name, action, value in actions:
+        result = action(value)
+        if result is None:
+            fail(name, "action service unavailable")
+            failures += 1
+        elif not result.status:
+            fail(name, "action service returned unsuccessful status")
+            failures += 1
+        else:
+            ok(name, "action completed successfully")
+
+    if failures:
+        raise SystemExit(1)
 
 
 def test_services():
@@ -136,6 +177,7 @@ def test_llm():
 
 MODULE_TESTS = {
     "tts": test_tts,
+    "actions": test_actions,
     "camera": test_camera,
     "microphone": test_microphone,
     "llm": test_llm,

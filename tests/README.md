@@ -63,6 +63,7 @@ source /opt/ros/noetic/setup.bash
 source /path/to/companion_bot/devel/setup.bash
 
 python3 tests/qtpc_individual_tests.py --module tts
+python3 tests/qtpc_individual_tests.py --module actions
 python3 tests/qtpc_individual_tests.py --module camera
 python3 tests/qtpc_individual_tests.py --module microphone
 python3 tests/qtpc_individual_tests.py --module llm
@@ -74,13 +75,17 @@ Set `VOSK_MODEL_PATH` if the Vosk model is stored outside the project. The
 camera test expects `/companion_bot/detected_emotion`; start the camera node
 or the full launch file in another terminal first.
 
-To directly test QTrobot speech, face emotion, and gesture services:
+To test QTrobot speech, face emotion, and gesture actions using the project's
+`QT_controller`:
 
 ```bash
 ./test_qtrobot_actions.sh
 ```
 
-By default this says a short test sentence and uses `QT/happy` for both
-emotion and gesture. Set `QTROBOT_TEST_SPEECH`, `QTROBOT_TEST_EMOTION`, or
-`QTROBOT_TEST_GESTURE` to change those values; use names available on the
-robot. Set `QTROBOT_SETUP` if the QTrobot workspace setup file is elsewhere.
+This runs the `actions` module in `qtpc_individual_tests.py`, which calls
+`QT_controller.say_text`, `QT_controller.show_emotion`, and
+`QT_controller.show_gesture`. By default it says a short test sentence and
+uses `QT/happy` for both emotion and gesture. Set `QTROBOT_TEST_SPEECH`,
+`QTROBOT_TEST_EMOTION`, or `QTROBOT_TEST_GESTURE` to change those values; use
+names available on the robot. Set `QTROBOT_SETUP` if the QTrobot workspace
+setup file is elsewhere.
