@@ -84,7 +84,7 @@ check_setup() {
         exit 1
     fi
 
-    export PYTHONPATH="${project_root}/src/companion_bot/scripts:${project_root}/src${PYTHONPATH:+:${PYTHONPATH}}"
+    export PYTHONPATH="${PYTHONPATH:+${PYTHONPATH}:}${project_root}/src/companion_bot/scripts:${project_root}/src"
     export VOSK_MODEL_PATH="${vosk_model_path}"
     export PYTHONDONTWRITEBYTECODE=1
 

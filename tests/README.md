@@ -89,6 +89,8 @@ This is for the robot's ROS 1 environment. It runs the `actions` module in
 uses `QT/happy` for both emotion and gesture. Set `QTROBOT_TEST_SPEECH`,
 `QTROBOT_TEST_EMOTION`, or `QTROBOT_TEST_GESTURE` to change those values; use
 names available on the robot. The script prints which Python interpreter and
-ROS 1 package locations it uses. Set `QTROBOT_PYTHON` to the Python executable
-from the ROS 1 environment if the default `python3` is not the one used by ROS.
-Set `QTROBOT_SETUP` if the QTrobot ROS 1 workspace setup file is elsewhere.
+ROS 1 package locations it uses. Project source paths are added after the
+sourced ROS paths so they do not shadow ROS packages. Set `QTROBOT_PYTHON` to
+the Python executable from the ROS 1 environment if the default `python3` is
+not the one used by ROS. Set `QTROBOT_SETUP` if the QTrobot ROS 1 workspace
+setup file is elsewhere.

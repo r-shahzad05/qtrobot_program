@@ -2,6 +2,7 @@
 set -euo pipefail
 
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "${project_root}"
 ros_setup="${ROS_SETUP:-/opt/ros/noetic/setup.bash}"
 qtrobot_setup="${QTROBOT_SETUP:-/home/qtrobot/catkin_ws/devel/setup.bash}"
 
@@ -43,6 +44,14 @@ echo "Testing QTrobot speech, emotion, and gesture services."
 echo "Ensure the robot's arms and surrounding area are clear."
 echo "Using Python: ${python_bin}"
 
+for ros_package in qt_robot_interface qt_gesture_controller; do
+    if ! package_source="$(rospack find "${ros_package}" 2>&1)"; then
+        echo "ROS package not found: ${ros_package}: ${package_source}" >&2
+        exit 1
+    fi
+    echo "ROS package ${ros_package}: ${package_source}"
+done
+
 "${python_bin}" - <<'PY'
 import importlib
 
@@ -70,11 +79,38 @@ print(
     "qt_gesture_controller.srv: "
     f"{module_location(qt_gesture_srv)}"
 )
-_ = (
-    qt_gesture_srv.gesture_play,
-    qt_robot_srv.emotion_show,
-    qt_robot_srv.speech_say,
-)
+
+required_service_types = {
+    "qt_gesture_controller.srv": (qt_gesture_srv, ("gesture_play",)),
+    "qt_robot_interface.srv": (
+        qt_robot_srv,
+        ("emotion_show", "speech_say"),
+    ),
+}
+missing_service_types = [
+    f"{module_name}.{service_type}"
+    for module_name, (module, service_types) in required_service_types.items()
+    for service_type in service_types
+    if not hasattr(module, service_type)
+]
+if missing_service_types:
+    print(
+        "Missing ROS 1 service types: "
+        + ", ".join(missing_service_types),
+        flush=True,
+    )
+    print(
+        "The sourced workspace is missing generated Python service bindings. "
+        "Build qt_robot_interface in its ROS 1 catkin workspace, source that "
+        "workspace's devel/setup.bash, then rerun this test.",
+        flush=True,
+    )
+    for module_name, (module, _service_types) in required_service_types.items():
+        available = sorted(
+            name for name in dir(module) if not name.startswith("_")
+        )
+        print(f"Available in {module_name}: {', '.join(available)}", flush=True)
+    raise SystemExit(1)
 
 print("QTrobot ROS 1 service imports succeeded.")
 PY

@@ -62,7 +62,7 @@ check_topic_type() {
 check_topic_type "/qt_respeaker_app/is_speaking" "std_msgs/Bool"
 check_topic_type "/qt_respeaker_app/channel0" "audio_common_msgs/AudioData"
 
-export PYTHONPATH="${project_root}/src${PYTHONPATH:+:${PYTHONPATH}}"
+export PYTHONPATH="${PYTHONPATH:+${PYTHONPATH}:}${project_root}/src"
 export VOSK_MODEL_PATH="${vosk_model_path}"
 
 echo "Microphone test ready. Speak to QTrobot; press Ctrl-C to stop."

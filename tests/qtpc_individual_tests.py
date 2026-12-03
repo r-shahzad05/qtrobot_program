@@ -15,7 +15,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_SOURCE = PROJECT_ROOT / "src"
 BOT_PATH = PACKAGE_SOURCE / "companion_bot" / "bot_functionality"
 
-sys.path.insert(0, str(PACKAGE_SOURCE))
+package_source = str(PACKAGE_SOURCE)
+sys.path[:] = [path for path in sys.path if path != package_source]
+sys.path.append(package_source)
 
 from companion_bot.bot_functionality.llm_client import llm_client
 from companion_bot.bot_functionality.microphone_operations import (
