@@ -121,3 +121,8 @@ not the one used by ROS. Set `QTROBOT_SETUP` if the QTrobot ROS 1 workspace
 setup file is elsewhere. The script confirms that the `.srv` definitions exist
 in the ROS package source, then checks the generated Python service bindings;
 the `.srv` files themselves are definitions, not importable Python modules.
+
+To list the robot's available ROS 1 emotions and gestures, run
+`./list_qtrobot_actions.sh` from the project root. It gets gestures from
+`/qt_robot/gesture/list` and lists emotion files from
+`~/robot/data/emotions/`. Set `QTROBOT_EMOTION_DIR` if that directory differs.
