@@ -66,13 +66,24 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 
 ## QTrobot hardware tests
 
-Source ROS 1 and the catkin workspace, then run one module at a time:
+Source ROS 1 and the catkin workspace, then run the combined non-camera test:
 
 ```bash
 source /opt/ros/noetic/setup.bash
 source ~/catkin_ws/install_isolated/setup.bash
 source /path/to/companion_bot/devel/setup.bash
 
+python3 tests/qtpc_full_test.py
+```
+
+It reuses the existing test routines for ROS services, speech, emotion,
+gesture, microphone/Vosk, and the LLM. It asks for emotion and gesture names
+available on the robot. Keep the robot's arms and nearby area clear; the
+microphone check listens for 20 seconds.
+
+To run one module at a time instead:
+
+```bash
 python3 tests/qtpc_individual_tests.py --module tts
 python3 tests/qtpc_individual_tests.py --module actions
 python3 tests/qtpc_individual_tests.py --module camera
@@ -81,6 +92,9 @@ python3 tests/qtpc_individual_tests.py --module llm
 python3 tests/qtpc_individual_tests.py --module services
 python3 tests/qtpc_individual_tests.py --module all
 ```
+
+The existing `--module all` option includes the camera test; use
+`qtpc_full_test.py` to run the combined checks without camera operations.
 
 Set `VOSK_MODEL_PATH` if the Vosk model is stored outside the project. The
 camera test expects `/companion_bot/detected_emotion`; start the camera node
