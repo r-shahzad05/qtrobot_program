@@ -45,6 +45,31 @@ words; keep it at `0` for quiet microphones. The final transcript also
 normalizes Vosk's “cutie robot(s)” rendering to “QTrobot”.
 Pass `--wav FILE` to run the separate offline Vosk check.
 
+## Camera operations
+
+Run the ROS-backed camera test on QTPC with:
+
+```bash
+./test_camera_qtpc.sh
+```
+
+It sources ROS 1 and the QTrobot workspace, listens to
+`/camera/color/image_raw`, and checks that an emotion is published to
+`/qt_deep_face/faces`. Set `ROS_SETUP`, `CATKIN_SETUP`, `QTROBOT_PYTHON`,
+`CAMERA_IMAGE_TOPIC`, or `CAMERA_TEST_DURATION` to override its defaults.
+
+On a laptop, run:
+
+```bash
+./test_camera_laptop.sh
+```
+
+This uses a local OpenCV webcam and in-memory ROS/CvBridge stand-ins, so the
+camera class's analysis logic is exercised without installing ROS or changing
+the camera source. It needs the face-detection Python dependencies and a
+working webcam. Set `PYTHON_BIN`, `CAMERA_INDEX`, or `CAMERA_TEST_DURATION` as
+needed; set `CAMERA_PREVIEW=1` to enable the preview window when using GUI-enabled OpenCV.
+
 On QTPC, use `./test_microphone_operations.sh` to run the ROS-backed
 implementation. It listens to `/qt_respeaker_app/channel0`; speak and pause
 for two seconds to see each final transcript. It also reports topic signal

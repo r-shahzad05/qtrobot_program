@@ -1,24 +1,81 @@
 import os
 import json
 import cv2
-import numpy
+import numpy as np
 import tensorflow as tf
 from deepface import DeepFace
 
 import rospy
-from std_msg.msg import String
-from sensor_msg.msg import Image
+from std_msgs.msg import String
+from sensor_msgs.msg import Image
 from cv_bridge import CvBridge, CvBridgeError
 
 class QT_camera_ops:
     def __init__(self):
-        self.actions = ['Emotion']
+        self.actions = ['emotion']
         self.model_name = 'VGG-Face' 
         self.backend = 'ssd'
         self.bridge = CvBridge()
 
-        self.image_pub = rospy.Publisher('/qt_deep_face/image/out', Image, queuesize=10)
-        self.face_pub = rospy.Publisher('/qt_deep_face/faces', String, queuesize=10)
+        self.image_pub = rospy.Publisher('/qt_deep_face/image/out', Image, queue_size=10)
+        self.face_pub = rospy.Publisher('/qt_deep_face/faces', String, queue_size=10)
+        self.image_sub = rospy.Subscriber('/camera/color/image_raw', Image, self.image_call)
+        self.prev_proc_time = rospy.get_time()
+
+    def image_call(self,data):
+        if rospy.get_time() - self.prev_proc_time < 1.0/5:
+            return
+
+        self.prev_proc_time = rospy.get_time()
+
+        try:
+            cv_image = self.bridge.imgmsg_to_cv2(data,"bgr8")
+        except CvBridgeError as e:
+            rospy.logerr(str(e))
+            return
+
+        rows, cols, channels = cv_image.shape
+
+        faces = []
+        fs = []
+
+        try:
+            faces = DeepFace.analyze(np.array(cv_image), actions=self.actions, enforce_detection=True, silent=True, detector_backend=self.backend)
+        except Exception as exc:
+            rospy.logerr(f"Deepface analysis failed, {exc}" )
+            faces = []
+
+        face_found = len(faces) > 0
+
+        if not face_found:
+            try:
+                self.image_pub.publish(self.bridge.cv2_to_imgmsg(cv_image, "bgr8"))
+            
+            except CvBridgeError as e:
+                rospy.logerr(str(e))
+            
+            return
+
+        if isinstance(faces, dict):
+            faces = [faces]
+
+        valid_faces = [face for face in faces if isinstance(face,dict)]
+
+        # get closest face through the largest box in the camera
+
+        closest = max(valid_faces, key=lambda face:(face.get("region",{}).get("w",0) * face.get("region",{}).get("h",0)), default=None)
+
+        if closest:
+            emotion = closest.get("dominant_emotion")
+            if emotion:
+                self.face_pub.publish(String(data=emotion))
+
+
+
+
         
+
+
+
 
 

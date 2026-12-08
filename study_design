@@ -135,8 +135,10 @@ story bot does that. the others do not
 
 do a survey for the elderly people and see what they are missing
 
-send a description on what we are doing and mention details about the study and see if they are interested
-mention if they are willing to let us conduct it and see how many people are interested
-mention survey for a baseline
+make a thing that tests vosk and deepseek on qtpc
+find emotions list.
+update it so that it adds the QT/ before emotion/gesture
+make a thing that interacts everything together.
+deepseek is very slow, make is faster
 
-email iss about getting access to the building.
+

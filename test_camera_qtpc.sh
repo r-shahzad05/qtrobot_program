@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ros_setup="${ROS_SETUP:-/opt/ros/noetic/setup.bash}"
+catkin_setup="${CATKIN_SETUP:-${HOME}/catkin_ws/install_isolated/setup.bash}"
+python_bin="${QTROBOT_PYTHON:-python3}"
+image_topic="${CAMERA_IMAGE_TOPIC:-/camera/color/image_raw}"
+test_duration="${CAMERA_TEST_DURATION:-30}"
+
+usage() {
+    cat <<'EOF'
+Usage: ./test_camera_qtpc.sh
+
+Runs QT_camera_ops on the QTPC using its ROS 1 camera topic and reports
+emotions published to /qt_deep_face/faces. Look toward the camera during the
+test. The test exits unsuccessfully if no emotion is received before timeout.
+
+Environment:
+  ROS_SETUP             ROS 1 setup file (default: /opt/ros/noetic/setup.bash)
+  CATKIN_SETUP          QTrobot workspace setup file
+                        (default: ~/catkin_ws/install_isolated/setup.bash)
+  QTROBOT_PYTHON        ROS-compatible Python executable (default: python3)
+  CAMERA_IMAGE_TOPIC    Input image topic (default: /camera/color/image_raw)
+  CAMERA_TEST_DURATION  Timeout in seconds (default: 30)
+EOF
+}
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+    usage
+    exit 0
+fi
+if (($#)); then
+    echo "Unknown argument: $1" >&2
+    usage >&2
+    exit 2
+fi
+
+if [[ ! -f "${ros_setup}" ]]; then
+    echo "ROS setup file not found: ${ros_setup}" >&2
+    echo "Set ROS_SETUP to the installed ROS 1 setup file." >&2
+    exit 1
+fi
+source "${ros_setup}"
+
+if [[ ! -f "${catkin_setup}" ]]; then
+    echo "Catkin setup file not found: ${catkin_setup}" >&2
+    echo "Set CATKIN_SETUP to the QTrobot workspace setup file." >&2
+    exit 1
+fi
+source "${catkin_setup}"
+
+if ! command -v "${python_bin}" >/dev/null 2>&1; then
+    echo "Python executable not found: ${python_bin}" >&2
+    exit 1
+fi
+if ! command -v rostopic >/dev/null 2>&1; then
+    echo "rostopic is unavailable; check the sourced ROS 1 environment." >&2
+    exit 1
+fi
+if ! rostopic list >/dev/null 2>&1; then
+    echo "Cannot contact the ROS master. Check ROS_MASTER_URI and start the camera." >&2
+    exit 1
+fi
+
+actual_type="$(rostopic type "${image_topic}" 2>&1)" || {
+    echo "Cannot read camera topic type for ${image_topic}: ${actual_type}" >&2
+    exit 1
+}
+if [[ "${actual_type}" != "sensor_msgs/Image" ]]; then
+    echo "Expected ${image_topic} to have type sensor_msgs/Image, got ${actual_type}." >&2
+    exit 1
+fi
+
+export PYTHONPATH="${project_root}/src${PYTHONPATH:+:${PYTHONPATH}}"
+export CAMERA_IMAGE_TOPIC="${image_topic}"
+export CAMERA_TEST_DURATION="${test_duration}"
+
+echo "Testing QT_camera_ops on ${image_topic} for up to ${test_duration} seconds."
+echo "Look toward the camera. Emotions will be printed as they arrive."
+
+"${python_bin}" - <<'PY'
+import os
+import time
+
+import rospy
+from std_msgs.msg import String
+from sensor_msgs.msg import Image
+
+from companion_bot.bot_functionality.camera_operations import QT_camera_ops
+
+image_topic = os.environ["CAMERA_IMAGE_TOPIC"]
+duration = float(os.environ["CAMERA_TEST_DURATION"])
+received = []
+
+
+def report_emotion(message):
+    received.append(message.data)
+    print(f"Detected emotion (selected face): {message.data}", flush=True)
+
+
+rospy.init_node("qt_camera_operations_test", anonymous=True)
+camera = QT_camera_ops()
+if image_topic != "/camera/color/image_raw":
+    camera.image_sub.unregister()
+    camera.image_sub = rospy.Subscriber(
+        image_topic, Image, camera.image_call
+    )
+emotion_subscriber = rospy.Subscriber(
+    "/qt_deep_face/faces", String, report_emotion, queue_size=10
+)
+
+deadline = time.monotonic() + duration
+while not rospy.is_shutdown() and time.monotonic() < deadline:
+    time.sleep(0.1)
+
+emotion_subscriber.unregister()
+camera.image_sub.unregister()
+if not received:
+    raise SystemExit(
+        "No emotion received. Check that a face is visible and DeepFace "
+        "can analyze frames from the camera."
+    )
+print(f"PASS: received {len(received)} emotion message(s).")
+PY
