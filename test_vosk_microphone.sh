@@ -14,7 +14,8 @@ Usage: ./test_vosk_microphone.sh [--wav FILE | --save-wav FILE]
 
 Continuously feed the default ALSA microphone into the project's
 QT_mic_operations implementation. Speak, then pause; each final transcript
-should be reported after two seconds without recognized text.
+should be reported after two seconds without recognized text. A timestamped
+WAV recording is saved when the test stops.
 
 Options:
   --wav FILE   Run the existing offline Vosk check on a WAV file.
@@ -139,6 +140,10 @@ PY
     exit
 fi
 
+if [[ -z "${save_wav_path}" ]]; then
+    save_wav_path="${project_root}/laptop-microphone-$(date +%Y%m%d-%H%M%S).wav"
+fi
+
 if [[ -n "${save_wav_path}" && -e "${save_wav_path}" ]]; then
     echo "Refusing to overwrite existing file: ${save_wav_path}" >&2
     exit 1
@@ -155,7 +160,8 @@ arecord -l 2>&1 || true
 echo
 echo "Starting continuous microphone test on ALSA device '${audio_device}'."
 echo "Speak, then pause for two seconds to see the finalized transcript."
-echo "Audio below VOSK_MIN_AUDIO_RMS (default: 3000) is ignored."
+echo "Audio below VOSK_MIN_AUDIO_RMS (default: 500) is ignored."
+echo "Recording will be saved to: ${save_wav_path}"
 echo "Press Ctrl-C to stop."
 
 export VOSK_MODEL_PATH="${vosk_model_path}"

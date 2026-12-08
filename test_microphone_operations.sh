@@ -5,6 +5,7 @@ project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ros_setup="${ROS_SETUP:-/opt/ros/noetic/setup.bash}"
 catkin_setup="${CATKIN_SETUP:-${HOME}/catkin_ws/install_isolated/setup.bash}"
 vosk_model_path="${VOSK_MODEL_PATH:-${project_root}/vosk-model-en-us-0.22}"
+recording_path="${MICROPHONE_RECORDING_PATH:-${project_root}/qtpc-microphone-$(date +%Y%m%d-%H%M%S).wav}"
 
 if [[ ! -f "${ros_setup}" ]]; then
     echo "ROS setup file not found: ${ros_setup}" >&2
@@ -21,6 +22,11 @@ if [[ ! -f "${catkin_setup}" ]]; then
     exit 1
 fi
 source "${catkin_setup}"
+
+if [[ -e "${recording_path}" ]]; then
+    echo "Refusing to overwrite existing file: ${recording_path}" >&2
+    exit 1
+fi
 
 if ! command -v rostopic >/dev/null 2>&1; then
     echo "rostopic is unavailable; ensure ROS 1 is installed and sourced." >&2
@@ -66,12 +72,15 @@ export VOSK_MODEL_PATH="${vosk_model_path}"
 
 echo "Microphone test ready. Speak to QTrobot, then pause for two seconds."
 echo "The final transcript should appear after two seconds without recognized text."
+echo "Recording will be saved to: ${recording_path}"
 echo "Press Ctrl-C to stop."
 
-python3 - <<'PY'
+python3 - "${recording_path}" <<'PY'
 import math
 import sys
+import threading
 import time
+import wave
 from array import array
 
 import rospy
@@ -80,6 +89,10 @@ from audio_common_msgs.msg import AudioData
 from companion_bot.bot_functionality.microphone_operations import (
     QT_mic_operations,
 )
+
+recording_path = sys.argv[1]
+recording_lock = threading.Lock()
+recording_open = True
 
 level_started = time.monotonic()
 level_sum_squares = 0
@@ -95,8 +108,16 @@ def on_transcription(text):
 def report_audio_level(message):
     global level_started, level_sum_squares, level_sample_count, level_peak
 
+    audio_data = bytes(message.data)
+    if len(audio_data) % 2:
+        rospy.logwarn("Skipping audio chunk not aligned to 16-bit samples")
+        return
+
+    with recording_lock:
+        if recording_open:
+            recording.writeframesraw(audio_data)
     samples = array("h")
-    samples.frombytes(bytes(message.data))
+    samples.frombytes(audio_data)
     if sys.byteorder == "big":
         samples.byteswap()
     if samples:
@@ -117,6 +138,10 @@ def report_audio_level(message):
 
 rospy.init_node("qtrobot_microphone_test")
 microphone = QT_mic_operations(on_transcription)
+recording = wave.open(recording_path, "wb")
+recording.setnchannels(1)
+recording.setsampwidth(2)
+recording.setframerate(microphone.sample_rate)
 rospy.loginfo(
     "Ignoring audio below RMS %d (16-bit PCM scale)",
     microphone.min_audio_rms,
@@ -128,5 +153,13 @@ audio_level_subscriber = rospy.Subscriber(
     queue_size=50,
 )
 rospy.loginfo("Listening continuously to /qt_respeaker_app/channel0")
-rospy.spin()
+try:
+    rospy.spin()
+except KeyboardInterrupt:
+    print("\nStopping microphone test.", flush=True)
+finally:
+    with recording_lock:
+        recording_open = False
+        recording.close()
+    print(f"QTrobot microphone recording saved: {recording_path}", flush=True)
 PY

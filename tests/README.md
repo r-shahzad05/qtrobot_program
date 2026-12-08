@@ -36,20 +36,23 @@ To continuously feed the computer's microphone into the project's
 
 Speak, then pause. The test prints changing partial hypotheses and sends each
 final transcript after two seconds without recognized text. Set `AUDIO_DEVICE`
-to select an ALSA capture device, or pass `--save-wav FILE` to save the full
-recording. It reports input signal levels every two seconds and warns if the
-microphone is silent. Audio below `VOSK_MIN_AUDIO_RMS` (default `3000`) is
-ignored; lower it if quiet speech is being filtered or raise it if background
-noise still produces words. Set it to `0` to disable the gate. Pass `--wav FILE`
-to run the separate offline Vosk check.
+to select an ALSA capture device. On Ctrl-C, the test saves a timestamped WAV
+in the project directory and prints its path; pass `--save-wav FILE` to choose
+a different path. It reports input signal levels every two seconds and warns
+if the microphone is silent. Audio below `VOSK_MIN_AUDIO_RMS` (default `500`)
+is ignored; lower it if quiet speech is being filtered or raise it if
+background noise still produces words. Set it to `0` to disable the gate.
+Pass `--wav FILE` to run the separate offline Vosk check.
 
 On QTPC, use `./test_microphone_operations.sh` to run the ROS-backed
 implementation. It listens to `/qt_respeaker_app/channel0`; speak and pause
 for two seconds to see each final transcript. It also reports topic signal
 levels and the active RMS threshold. It sources `/opt/ros/noetic/setup.bash`
 and `~/catkin_ws/install_isolated/setup.bash`; set `ROS_SETUP` or
-`CATKIN_SETUP` to use different setup files. Set `VOSK_MIN_AUDIO_RMS` if QTPC
-has a different noise floor. The test no longer requires
+`CATKIN_SETUP` to use different setup files. On Ctrl-C, it saves a timestamped
+WAV in the project directory and prints its path; set
+`MICROPHONE_RECORDING_PATH` to choose another path. Set `VOSK_MIN_AUDIO_RMS`
+if QTPC has a different noise floor. The test no longer requires
 `/qt_respeaker_app/is_speaking`.
 
 ## Mocked tests
