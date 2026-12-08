@@ -160,7 +160,7 @@ arecord -l 2>&1 || true
 echo
 echo "Starting continuous microphone test on ALSA device '${audio_device}'."
 echo "Speak, then pause for two seconds to see the finalized transcript."
-echo "Audio below VOSK_MIN_AUDIO_RMS (default: 500) is ignored."
+echo "Audio below VOSK_MIN_AUDIO_RMS (default: 0) is ignored."
 echo "Recording will be saved to: ${save_wav_path}"
 echo "Press Ctrl-C to stop."
 

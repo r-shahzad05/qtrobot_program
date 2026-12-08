@@ -6,11 +6,17 @@ from array import array
 import json
 import math
 import os
+import re
 from pathlib import Path
 import sys
 from typing import Callable
 import threading
 import time
+
+
+def _normalize_qtrobot_name(text: str) -> str:
+    return re.sub(r"\bcutie robots?\b", "QTrobot", text, flags=re.IGNORECASE)
+
 
 # update so that it takes 2 second recording and transcribes them and adds to a string and if there is one empty/noting transcribeable window it finialises the string
 # and sends it to the robot
@@ -41,7 +47,7 @@ class QT_mic_operations:
 
         self.channels = 1
 
-        self.min_audio_rms = int(os.getenv("VOSK_MIN_AUDIO_RMS", "500"))
+        self.min_audio_rms = int(os.getenv("VOSK_MIN_AUDIO_RMS", "0"))
         if not 0 <= self.min_audio_rms <= 500:
             raise ValueError("VOSK_MIN_AUDIO_RMS must be between 0 and 500")
 
@@ -144,7 +150,9 @@ class QT_mic_operations:
             if final_segment:
                 self.completed_segments.append(final_segment)
 
-            text = " ".join(self.completed_segments).strip()
+            text = _normalize_qtrobot_name(
+                " ".join(self.completed_segments).strip()
+            )
 
             self.completed_segments.clear()
             self.silence_start = None

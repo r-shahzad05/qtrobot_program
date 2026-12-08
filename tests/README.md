@@ -39,9 +39,10 @@ final transcript after two seconds without recognized text. Set `AUDIO_DEVICE`
 to select an ALSA capture device. On Ctrl-C, the test saves a timestamped WAV
 in the project directory and prints its path; pass `--save-wav FILE` to choose
 a different path. It reports input signal levels every two seconds and warns
-if the microphone is silent. Audio below `VOSK_MIN_AUDIO_RMS` (default `500`)
-is ignored; lower it if quiet speech is being filtered or raise it if
-background noise still produces words. Set it to `0` to disable the gate.
+if the microphone is silent. By default, no audio is filtered by the RMS gate.
+Set `VOSK_MIN_AUDIO_RMS` between `1` and `500` if background noise is producing
+words; keep it at `0` for quiet microphones. The final transcript also
+normalizes Vosk's “cutie robot(s)” rendering to “QTrobot”.
 Pass `--wav FILE` to run the separate offline Vosk check.
 
 On QTPC, use `./test_microphone_operations.sh` to run the ROS-backed

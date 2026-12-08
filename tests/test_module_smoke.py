@@ -233,6 +233,30 @@ class MicrophoneTests(unittest.TestCase):
         mic.recogniser.PartialResult.return_value = partial_result
         return mic
 
+    def test_default_rms_gate_is_disabled(self):
+        from unittest.mock import patch
+
+        with patch.dict(self.module.os.environ, {}, clear=True):
+            with patch.object(
+                self.module.rospy,
+                "Duration",
+                return_value=0,
+                create=True,
+            ):
+                with patch.object(
+                    self.module.rospy,
+                    "Timer",
+                    create=True,
+                ):
+                    with patch.object(
+                        self.module,
+                        "KaldiRecognizer",
+                        return_value=MagicMock(),
+                    ):
+                        mic = self.module.QT_mic_operations(MagicMock())
+
+        self.assertEqual(mic.min_audio_rms, 0)
+
     def test_silence_gate_does_not_send_quiet_audio_to_vosk(self):
         from array import array
 
@@ -316,6 +340,28 @@ class MicrophoneTests(unittest.TestCase):
         mic.on_transcription.assert_called_once_with("hello world")
         self.assertIsNone(mic.silence_start)
         fresh_recogniser.SetWords.assert_called_once_with(True)
+
+    def test_cutie_robot_hypothesis_is_normalized(self):
+        from threading import Lock
+        from unittest.mock import patch
+
+        mic = self.make_microphone()
+        mic.audio_lock = Lock()
+        mic.silence_start = 10.0
+        mic.recogniser.FinalResult.return_value = (
+            '{"text": "you are cutie robots"}'
+        )
+        fresh_recogniser = MagicMock()
+
+        with patch.object(self.module.time, "monotonic", return_value=12.0):
+            with patch.object(
+                self.module,
+                "KaldiRecognizer",
+                return_value=fresh_recogniser,
+            ):
+                mic.check_silence(None)
+
+        mic.on_transcription.assert_called_once_with("you are QTrobot")
 
 
 class ControllerTests(unittest.TestCase):
