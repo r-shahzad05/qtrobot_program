@@ -66,13 +66,13 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 
 ## QTrobot hardware tests
 
-Source ROS 1 and the catkin workspace, then run the combined non-camera test:
+The combined and individual test runners automatically source
+`/opt/ros/noetic/setup.bash` followed by
+`~/catkin_ws/install_isolated/setup.bash` before importing ROS. Set
+`ROS_SETUP` or `QTROBOT_SETUP` if either setup file is in a different
+location. Run the combined non-camera test with:
 
 ```bash
-source /opt/ros/noetic/setup.bash
-source ~/catkin_ws/install_isolated/setup.bash
-source /path/to/companion_bot/devel/setup.bash
-
 python3 tests/qtpc_full_test.py
 ```
 

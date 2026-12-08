@@ -6,10 +6,62 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+
+
+def source_ros_environment():
+    if os.environ.get("_QTPC_INDIVIDUAL_TESTS_ROS_SOURCED") == "1":
+        return
+
+    ros_setup = Path(
+        os.environ.get("ROS_SETUP", "/opt/ros/noetic/setup.bash")
+    ).expanduser()
+    qtrobot_setup = Path(
+        os.environ.get(
+            "QTROBOT_SETUP",
+            "~/catkin_ws/install_isolated/setup.bash",
+        )
+    ).expanduser()
+    for label, setup_file in (
+        ("ROS", ros_setup),
+        ("QTrobot workspace", qtrobot_setup),
+    ):
+        if not setup_file.is_file():
+            raise SystemExit(f"{label} setup file not found: {setup_file}")
+
+    print(
+        f"Sourcing {ros_setup} and {qtrobot_setup} before ROS imports.",
+        flush=True,
+    )
+    shell_script = (
+        'set -e\n'
+        'source "$1"\n'
+        'source "$2"\n'
+        'export _QTPC_INDIVIDUAL_TESTS_ROS_SOURCED=1\n'
+        'shift 2\n'
+        'exec "$@"\n'
+    )
+    os.execvpe(
+        "bash",
+        [
+            "bash",
+            "-c",
+            shell_script,
+            "qtpc-individual-tests",
+            str(ros_setup),
+            str(qtrobot_setup),
+            sys.executable,
+            str(Path(sys.argv[0]).resolve()),
+            *sys.argv[1:],
+        ],
+        os.environ.copy(),
+    )
+
+
+source_ros_environment()
+
 import rospy
 from std_msgs.msg import String
-
-sys.dont_write_bytecode = True
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_SOURCE = PROJECT_ROOT / "src"
