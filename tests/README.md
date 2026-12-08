@@ -124,7 +124,9 @@ the `.srv` files themselves are definitions, not importable Python modules.
 
 To list the robot's available ROS 1 emotions and gestures, run
 `./list_qtrobot_actions.sh` from the project root. It gets gestures from
-`/qt_robot/gesture/list` and lists emotion files from
-`/home/qtrobot/robot/data/emotions/`. It saves both lists to
-`qtrobot_actions.txt` in the project root. Set `QTROBOT_EMOTION_DIR` or
-`QTROBOT_ACTIONS_OUTPUT` to override those paths.
+`/qt_robot/gesture/list`, tries a ROS1 emotion-list service if one exists, and
+otherwise lists files from `/home/qtrobot/robot/data/emotions/`. If QTPC is
+separate from the robot, its emotion files may not be local; mount or copy the
+directory and set `QTROBOT_EMOTION_DIR`. The results are saved to
+`qtrobot_actions.txt` in the project root; set `QTROBOT_ACTIONS_OUTPUT` to
+change that path.
