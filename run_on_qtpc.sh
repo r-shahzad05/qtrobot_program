@@ -3,6 +3,7 @@ set -euo pipefail
 
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ros_setup="${ROS_SETUP:-/opt/ros/noetic/setup.bash}"
+qtrobot_setup="${QTROBOT_SETUP:-${HOME}/catkin_ws/install_isolated/setup.bash}"
 catkin_setup="${CATKIN_SETUP:-${project_root}/devel/setup.bash}"
 vosk_model_path="${VOSK_MODEL_PATH:-${project_root}/vosk-model-en-us-0.22}"
 camera_topic="${CAMERA_TOPIC:-/camera/color/image_raw}"
@@ -15,6 +16,7 @@ Usage:
 
 Optional environment variables:
   ROS_SETUP       ROS 1 setup file (default: /opt/ros/noetic/setup.bash)
+  QTROBOT_SETUP   QTrobot workspace setup file (default: \${HOME}/catkin_ws/install_isolated/setup.bash)
   CATKIN_SETUP    catkin setup file (default: ${project_root}/devel/setup.bash)
   CAMERA_TOPIC    camera image topic (default: /camera/color/image_raw)
   VOSK_MODEL_PATH Vosk model directory (default: ${project_root}/vosk-model-en-us-0.22)
@@ -46,8 +48,10 @@ check_topic_type() {
 
 check_setup() {
     check_file "${ros_setup}"
+    check_file "${qtrobot_setup}"
     check_file "${catkin_setup}"
     source "${ros_setup}"
+    source "${qtrobot_setup}"
     source "${catkin_setup}"
 
     if ! command -v rostopic >/dev/null 2>&1; then

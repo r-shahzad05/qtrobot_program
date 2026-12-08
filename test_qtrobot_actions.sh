@@ -4,7 +4,7 @@ set -euo pipefail
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "${project_root}"
 ros_setup="${ROS_SETUP:-/opt/ros/noetic/setup.bash}"
-qtrobot_setup="${QTROBOT_SETUP:-/home/qtrobot/catkin_ws/devel/setup.bash}"
+qtrobot_setup="${QTROBOT_SETUP:-${HOME}/catkin_ws/install_isolated/setup.bash}"
 
 if [[ ! -f "${ros_setup}" ]]; then
     echo "ROS setup file not found: ${ros_setup}" >&2

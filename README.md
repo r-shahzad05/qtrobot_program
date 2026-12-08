@@ -37,6 +37,7 @@ procedure. Make sure Ollama and the Vosk model are available, then run:
 
 ```bash
 source /opt/ros/noetic/setup.bash
+source ~/catkin_ws/install_isolated/setup.bash
 source /path/to/companion_bot/devel/setup.bash
 roslaunch companion_bot companion_bot.launch
 ```

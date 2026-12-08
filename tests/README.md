@@ -46,8 +46,10 @@ to run the separate offline Vosk check.
 On QTPC, use `./test_microphone_operations.sh` to run the ROS-backed
 implementation. It listens to `/qt_respeaker_app/channel0`; speak and pause
 for two seconds to see each final transcript. It also reports topic signal
-levels and the active RMS threshold. Set `VOSK_MIN_AUDIO_RMS` if QTPC has a
-different noise floor. The test no longer requires
+levels and the active RMS threshold. It sources `/opt/ros/noetic/setup.bash`
+and `~/catkin_ws/install_isolated/setup.bash`; set `ROS_SETUP` or
+`CATKIN_SETUP` to use different setup files. Set `VOSK_MIN_AUDIO_RMS` if QTPC
+has a different noise floor. The test no longer requires
 `/qt_respeaker_app/is_speaking`.
 
 ## Mocked tests
@@ -64,6 +66,7 @@ Source ROS 1 and the catkin workspace, then run one module at a time:
 
 ```bash
 source /opt/ros/noetic/setup.bash
+source ~/catkin_ws/install_isolated/setup.bash
 source /path/to/companion_bot/devel/setup.bash
 
 python3 tests/qtpc_individual_tests.py --module tts

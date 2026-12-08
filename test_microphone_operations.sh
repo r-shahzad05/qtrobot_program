@@ -3,6 +3,7 @@ set -euo pipefail
 
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ros_setup="${ROS_SETUP:-/opt/ros/noetic/setup.bash}"
+catkin_setup="${CATKIN_SETUP:-${HOME}/catkin_ws/install_isolated/setup.bash}"
 vosk_model_path="${VOSK_MODEL_PATH:-${project_root}/vosk-model-en-us-0.22}"
 
 if [[ ! -f "${ros_setup}" ]]; then
@@ -14,13 +15,12 @@ fi
 source "${ros_setup}"
 export PYTHONDONTWRITEBYTECODE=1
 
-if [[ -n "${CATKIN_SETUP:-}" ]]; then
-    if [[ ! -f "${CATKIN_SETUP}" ]]; then
-        echo "Catkin setup file not found: ${CATKIN_SETUP}" >&2
-        exit 1
-    fi
-    source "${CATKIN_SETUP}"
+if [[ ! -f "${catkin_setup}" ]]; then
+    echo "Catkin setup file not found: ${catkin_setup}" >&2
+    echo "Set CATKIN_SETUP to the QTrobot workspace install_isolated/setup.bash file." >&2
+    exit 1
 fi
+source "${catkin_setup}"
 
 if ! command -v rostopic >/dev/null 2>&1; then
     echo "rostopic is unavailable; ensure ROS 1 is installed and sourced." >&2
