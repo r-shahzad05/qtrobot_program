@@ -47,7 +47,7 @@ class QT_mic_operations:
 
         self.channels = 1
 
-        self.min_audio_rms = int(os.getenv("VOSK_MIN_AUDIO_RMS", "0"))
+        self.min_audio_rms = int(os.getenv("VOSK_MIN_AUDIO_RMS", "100"))
         if not 0 <= self.min_audio_rms <= 500:
             raise ValueError("VOSK_MIN_AUDIO_RMS must be between 0 and 500")
 
