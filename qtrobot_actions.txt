@@ -1,0 +1,92 @@
+QTrobot ROS1 actions
+Generated: 2026-12-08T12:07:56+00:00
+
+Emotions (files in /home/qtrobot/robot/data/emotions):
+No emotion list available.
+
+Gestures (service /qt_robot/gesture/list):
+gestures: 
+  - swipe_right
+  - clapping
+  - one-arm-up
+  - hi
+  - point_front
+  - neutral
+  - angry
+  - up_right
+  - show_tablet
+  - show_QT
+  - kiss
+  - peekaboo
+  - train
+  - Show-face
+  - bored
+  - challenge
+  - hands-on-hip
+  - hands-on-belly-back
+  - hands-up
+  - hands-on-hip-back
+  - hands-up-back
+  - hands-side
+  - head-right-left
+  - hands-on-belly
+  - nodding-yes
+  - hands-on-head
+  - hands-side-back
+  - hands-on-head-back
+  - breathing_exercise
+  - personal-distance
+  - shy
+  - surprised
+  - disgusted
+  - angry
+  - calm
+  - afraid
+  - sad
+  - happy
+  - hoora
+  - show_right
+  - bye-bye
+  - yawn
+  - sad
+  - hand-front-hold
+  - Phone_call
+  - Beep
+  - Drive
+  - Fly
+  - Beeping
+  - Driving
+  - Dance-3-2
+  - Dance-1-1
+  - Dance-4-2
+  - Dance-2-4
+  - Dance-4-4
+  - Dance-4-5
+  - Dance-1-4
+  - Dance-3-1
+  - Dance-4-1
+  - Dance-2-1
+  - Dance-3-3
+  - Dance-1-3
+  - Dance-2-3
+  - Dance-4-3
+  - Dance-4-6
+  - Dance-2-2
+  - Dance-1-2
+  - touch-head
+  - bye
+  - drink
+  - happy
+  - show_left
+  - sneezing
+  - send_kiss
+  - surprise
+  - monkey
+  - peekaboo-back
+  - touch-head-back
+  - stretching
+  - up_left
+  - swipe_left
+  - my_gesture
+  - new gesture
+status: True
