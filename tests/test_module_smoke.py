@@ -140,7 +140,7 @@ class LLMClientTests(unittest.TestCase):
         client = self.module.llm_client()
         completion = types.SimpleNamespace(
             message=types.SimpleNamespace(
-                content="0,happy,wave,Hello there"
+                content="0,<happy>,<wave>,Hello <there>"
             )
         )
         client.client.chat = MagicMock(
@@ -164,11 +164,11 @@ class LLMClientTests(unittest.TestCase):
             finally:
                 os.chdir(old_cwd)
 
-        self.assertEqual(response, ("Hello there", "happy", "wave"))
+        self.assertEqual(response, ("Hello <there>", "happy", "wave"))
         client.client.chat.assert_called_once()
         self.assertEqual(
             client.client.chat.call_args.kwargs["model"],
-            "deepseek-r1:8b",
+            "qwen3:8b",
         )
 
 

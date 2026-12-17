@@ -6,7 +6,7 @@ from ollama import Client
 class llm_client:
     def __init__(self):
         self.module_dir = Path(__file__).resolve().parent
-        self.model = "deepseek-r1:8b"
+        self.model = "qwen3:8b"
         self.client = Client(host="http://localhost:11434")
         
 
@@ -49,9 +49,17 @@ class llm_client:
         parts = response.split(",", 3)
         if len(parts) == 4:
             important = parts[0].strip()
-            emotion = parts[1].lower().strip()
-            gesture = parts[2].lower().strip()
+            emotion = parts[1].strip().lower()
+            gesture = parts[2].strip().lower()
+            if important.startswith("<") and important.endswith(">"):
+                important = important[1:-1].strip()
+            if emotion.startswith("<") and emotion.endswith(">"):
+                emotion = emotion[1:-1].strip()
+            if gesture.startswith("<") and gesture.endswith(">"):
+                gesture = gesture[1:-1].strip()
             response = parts[3].strip()
+            if response.startswith("<") and response.endswith(">"):
+                response = response[1:-1].strip()
         else:
             raise ValueError(f"Invalid LLM response: {response}")
 
