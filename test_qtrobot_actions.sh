@@ -113,18 +113,24 @@ export QTROBOT_TEST_GESTURE="${test_gesture}"
 
 if [[ ! -f "${ros_setup}" ]]; then
     echo "ROS setup file not found: ${ros_setup}" >&2
-    echo "Set ROS_SETUP to the ROS 1 setup file installed on this QTPC." >&2
+    echo "Expected setup: /opt/ros/noetic/setup.bash" >&2
+    echo "Set ROS_SETUP only if your ROS 1 setup is elsewhere." >&2
     exit 1
 fi
 
 if [[ ! -f "${qtrobot_setup}" ]]; then
     echo "QTrobot workspace setup file not found: ${qtrobot_setup}" >&2
-    echo "Set QTROBOT_SETUP to the QTrobot catkin workspace setup file." >&2
+    echo "Expected setup: ~/catkin_ws/install_isolated/setup.bash" >&2
+    echo "Set QTROBOT_SETUP only if your workspace setup is elsewhere." >&2
     exit 1
 fi
 
+# Source these setup files before any ROS package checks or robot actions.
 source "${ros_setup}"
 source "${qtrobot_setup}"
+export ROS_SETUP="${ros_setup}"
+export QTROBOT_SETUP="${qtrobot_setup}"
+export _QTPC_INDIVIDUAL_TESTS_ROS_SOURCED=1
 
 if [[ -n "${QTROBOT_PYTHON:-}" ]]; then
     python_bin="${QTROBOT_PYTHON}"
