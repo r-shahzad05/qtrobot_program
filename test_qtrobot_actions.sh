@@ -5,6 +5,7 @@ project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "${project_root}"
 ros_setup="${ROS_SETUP:-/opt/ros/noetic/setup.bash}"
 qtrobot_setup="${QTROBOT_SETUP:-${HOME}/catkin_ws/install_isolated/setup.bash}"
+requested_ros_master_uri="${ROS_MASTER_URI:-}"
 test_speech="${QTROBOT_TEST_SPEECH:-Hello, this is a QTrobot speech test.}"
 test_emotion="${QTROBOT_TEST_EMOTION:-QT/happy}"
 test_gesture="${QTROBOT_TEST_GESTURE:-QT/wave}"
@@ -131,7 +132,11 @@ source "${qtrobot_setup}"
 export ROS_SETUP="${ros_setup}"
 export QTROBOT_SETUP="${qtrobot_setup}"
 export _QTPC_INDIVIDUAL_TESTS_ROS_SOURCED=1
-export ROS_MASTER_URI="${ROS_MASTER_URI:-http://localhost:11311}"
+if [[ -n "${requested_ros_master_uri}" ]]; then
+    export ROS_MASTER_URI="${requested_ros_master_uri}"
+else
+    export ROS_MASTER_URI="${ROS_MASTER_URI:-http://localhost:11311}"
+fi
 
 if [[ -n "${QTROBOT_PYTHON:-}" ]]; then
     python_bin="${QTROBOT_PYTHON}"
