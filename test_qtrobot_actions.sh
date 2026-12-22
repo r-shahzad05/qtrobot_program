@@ -131,6 +131,7 @@ source "${qtrobot_setup}"
 export ROS_SETUP="${ros_setup}"
 export QTROBOT_SETUP="${qtrobot_setup}"
 export _QTPC_INDIVIDUAL_TESTS_ROS_SOURCED=1
+export ROS_MASTER_URI="${ROS_MASTER_URI:-http://localhost:11311}"
 
 if [[ -n "${QTROBOT_PYTHON:-}" ]]; then
     python_bin="${QTROBOT_PYTHON}"
@@ -240,5 +241,32 @@ if missing_service_types:
 
 print("QTrobot ROS 1 service imports succeeded.")
 PY
+
+echo "Checking QTrobot ROS services on ${ROS_MASTER_URI}..."
+if ! rosservice list >/dev/null 2>&1; then
+    echo "Cannot contact the ROS master at ${ROS_MASTER_URI}." >&2
+    echo "Start the QTrobot ROS services or set ROS_MASTER_URI to the robot master." >&2
+    exit 1
+fi
+
+missing_services=()
+for service in \
+    "/qt_robot/speech/say" \
+    "/qt_robot/emotion/show" \
+    "/qt_robot/gesture/play"; do
+    if rosservice info "${service}" >/dev/null 2>&1; then
+        echo "ROS service available: ${service}"
+    else
+        echo "ROS service unavailable: ${service}" >&2
+        missing_services+=("${service}")
+    fi
+done
+
+if ((${#missing_services[@]})); then
+    echo "The robot action test cannot run until these ROS services are advertised:" >&2
+    printf '  %s\n' "${missing_services[@]}" >&2
+    echo "Check that the QTrobot interface nodes/controllers are running." >&2
+    exit 1
+fi
 
 "${python_bin}" "${project_root}/tests/qtpc_individual_tests.py" --module actions
