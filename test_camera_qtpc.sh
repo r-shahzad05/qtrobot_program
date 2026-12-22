@@ -7,6 +7,7 @@ catkin_setup="${CATKIN_SETUP:-${HOME}/catkin_ws/install_isolated/setup.bash}"
 python_bin="${QTROBOT_PYTHON:-python3}"
 image_topic="${CAMERA_IMAGE_TOPIC:-/camera/color/image_raw}"
 test_duration="${CAMERA_TEST_DURATION:-30}"
+camera_preview="${CAMERA_PREVIEW:-1}"
 
 usage() {
     cat <<'EOF'
@@ -23,6 +24,7 @@ Environment:
   QTROBOT_PYTHON        ROS-compatible Python executable (default: python3)
   CAMERA_IMAGE_TOPIC    Input image topic (default: /camera/color/image_raw)
   CAMERA_TEST_DURATION  Timeout in seconds (default: 30)
+  CAMERA_PREVIEW        Set to 1 for a preview window (default: 1), or 0 to disable
 EOF
 }
 
@@ -75,6 +77,7 @@ fi
 export PYTHONPATH="${project_root}/src${PYTHONPATH:+:${PYTHONPATH}}"
 export CAMERA_IMAGE_TOPIC="${image_topic}"
 export CAMERA_TEST_DURATION="${test_duration}"
+export CAMERA_PREVIEW="${camera_preview}"
 
 echo "Testing QT_camera_ops on ${image_topic} for up to ${test_duration} seconds."
 echo "Look toward the camera. Emotions will be printed as they arrive."
@@ -86,17 +89,40 @@ import time
 import rospy
 from std_msgs.msg import String
 from sensor_msgs.msg import Image
+from cv_bridge import CvBridge, CvBridgeError
+
+try:
+    import cv2
+except ImportError:
+    cv2 = None
+    print("WARNING: OpenCV is unavailable; the camera preview is disabled.", flush=True)
 
 from companion_bot.bot_functionality.camera_operations import QT_camera_ops
 
 image_topic = os.environ["CAMERA_IMAGE_TOPIC"]
 duration = float(os.environ["CAMERA_TEST_DURATION"])
+preview = os.environ.get("CAMERA_PREVIEW", "1") == "1"
 received = []
+latest_frame = []
+preview_error = [None]
+
+preview_bridge = CvBridge() if preview and cv2 is not None else None
 
 
 def report_emotion(message):
     received.append(message.data)
     print(f"Detected emotion (selected face): {message.data}", flush=True)
+
+
+def preview_camera_frame(message):
+    if not preview or cv2 is None:
+        return
+    try:
+        latest_frame[:] = [preview_bridge.imgmsg_to_cv2(message, "bgr8")]
+    except CvBridgeError as error:
+        if preview_error[0] is None:
+            preview_error[0] = str(error)
+            print(f"WARNING: Could not convert a preview frame: {error}", flush=True)
 
 
 rospy.init_node("qt_camera_operations_test", anonymous=True)
@@ -109,12 +135,47 @@ if image_topic != "/camera/color/image_raw":
 emotion_subscriber = rospy.Subscriber(
     "/qt_deep_face/faces", String, report_emotion, queue_size=10
 )
+preview_subscriber = (
+    rospy.Subscriber(image_topic, Image, preview_camera_frame, queue_size=1)
+    if preview and cv2 is not None
+    else None
+)
+
+if preview and cv2 is not None:
+    try:
+        cv2.namedWindow("QTPC Camera Test", cv2.WINDOW_NORMAL)
+    except cv2.error as error:
+        preview_error[0] = str(error)
+        print(
+            "WARNING: OpenCV preview is unavailable "
+            "(headless display or unsupported GUI).",
+            flush=True,
+        )
+        cv2 = None
 
 deadline = time.monotonic() + duration
 while not rospy.is_shutdown() and time.monotonic() < deadline:
+    if latest_frame:
+        try:
+            cv2.imshow("QTPC Camera Test", latest_frame[-1])
+            if cv2.waitKey(1) & 0xFF == ord("q"):
+                print("Preview closed early with q.", flush=True)
+                break
+        except cv2.error as error:
+            if preview_error[0] is None:
+                preview_error[0] = str(error)
+                print(
+                    "WARNING: OpenCV preview is unavailable "
+                    "(headless display or unsupported GUI).",
+                    flush=True,
+                )
     time.sleep(0.1)
 
+if preview and cv2 is not None:
+    cv2.destroyAllWindows()
 emotion_subscriber.unregister()
+if preview_subscriber is not None:
+    preview_subscriber.unregister()
 camera.image_sub.unregister()
 if not received:
     raise SystemExit(

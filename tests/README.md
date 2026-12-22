@@ -57,6 +57,8 @@ It sources ROS 1 and the QTrobot workspace, listens to
 `/camera/color/image_raw`, and checks that an emotion is published to
 `/qt_deep_face/faces`. Set `ROS_SETUP`, `CATKIN_SETUP`, `QTROBOT_PYTHON`,
 `CAMERA_IMAGE_TOPIC`, or `CAMERA_TEST_DURATION` to override its defaults.
+The test opens a `QTPC Camera Test` preview window by default; set
+`CAMERA_PREVIEW=0` to disable it.
 
 On a laptop, run:
 

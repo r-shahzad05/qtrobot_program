@@ -164,6 +164,22 @@ def test_services():
 def test_camera():
     ensure_ros_node()
     received = []
+    latest_frame = []
+    preview = os.environ.get("CAMERA_PREVIEW", "1") == "1"
+
+    cv2 = None
+    bridge = None
+    if preview:
+        try:
+            import cv2
+            from cv_bridge import CvBridge, CvBridgeError
+            from sensor_msgs.msg import Image
+
+            bridge = CvBridge()
+        except ImportError as error:
+            print(f"[WARN] Camera preview unavailable: {error}", flush=True)
+            cv2 = None
+
     subscriber = rospy.Subscriber(
         "/companion_bot/detected_emotion",
         String,
@@ -171,9 +187,60 @@ def test_camera():
         queue_size=10,
     )
 
+    preview_subscriber = None
+    if preview and cv2 is not None:
+        try:
+            cv2.namedWindow("QTPC Camera Test", cv2.WINDOW_NORMAL)
+
+            def update_preview(message):
+                try:
+                    latest_frame[:] = [bridge.imgmsg_to_cv2(message, "bgr8")]
+                except CvBridgeError as error:
+                    print(
+                        f"[WARN] Could not convert a camera preview frame: {error}",
+                        flush=True,
+                    )
+
+            image_topic = os.environ.get(
+                "CAMERA_IMAGE_TOPIC",
+                "/camera/color/image_raw",
+            )
+            preview_subscriber = rospy.Subscriber(
+                image_topic,
+                Image,
+                update_preview,
+                queue_size=1,
+            )
+        except cv2.error as error:
+            print(
+                "[WARN] OpenCV preview is unavailable "
+                f"(headless display or unsupported GUI): {error}",
+                flush=True,
+            )
+            cv2 = None
+
     print("Camera test running. Look at the robot camera for 15 seconds.", flush=True)
-    rospy.sleep(15.0)
+    deadline = rospy.get_time() + 15.0
+    while rospy.get_time() < deadline and not rospy.is_shutdown():
+        if latest_frame and cv2 is not None:
+            try:
+                cv2.imshow("QTPC Camera Test", latest_frame[-1])
+                if cv2.waitKey(1) & 0xFF == ord("q"):
+                    break
+            except cv2.error as error:
+                print(
+                    "[WARN] OpenCV preview is unavailable "
+                    f"(headless display or unsupported GUI): {error}",
+                    flush=True,
+                )
+                cv2 = None
+        rospy.sleep(0.1)
+
     subscriber.unregister()
+    if preview_subscriber is not None:
+        preview_subscriber.unregister()
+    if cv2 is not None:
+        cv2.destroyAllWindows()
 
     if received:
         ok("Camera/emotion", f"received emotions: {', '.join(sorted(set(received)))}")
