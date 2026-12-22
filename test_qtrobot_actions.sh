@@ -5,6 +5,111 @@ project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "${project_root}"
 ros_setup="${ROS_SETUP:-/opt/ros/noetic/setup.bash}"
 qtrobot_setup="${QTROBOT_SETUP:-${HOME}/catkin_ws/install_isolated/setup.bash}"
+test_speech="${QTROBOT_TEST_SPEECH:-Hello, this is a QTrobot speech test.}"
+test_emotion="${QTROBOT_TEST_EMOTION:-QT/happy}"
+test_gesture="${QTROBOT_TEST_GESTURE:-QT/wave}"
+speech_set="${QTROBOT_TEST_SPEECH:+1}"
+emotion_set="${QTROBOT_TEST_EMOTION:+1}"
+gesture_set="${QTROBOT_TEST_GESTURE:+1}"
+
+usage() {
+    cat <<'EOF'
+Usage: ./test_qtrobot_actions.sh [OPTIONS]
+
+Prompt for what the QTrobot should say and do, then use the project's
+QT_controller to run those actions.
+
+Options:
+  --speech TEXT    Text for the robot to say
+  --emotion NAME   Emotion to show
+  --gesture NAME   Gesture to play
+  -h, --help       Show this help
+
+Environment alternatives:
+  QTROBOT_TEST_SPEECH
+  QTROBOT_TEST_EMOTION
+  QTROBOT_TEST_GESTURE
+EOF
+}
+
+while (($#)); do
+    case "$1" in
+        --speech)
+            if (($# < 2)); then
+                echo "Missing value for --speech." >&2
+                exit 2
+            fi
+            test_speech="$2"
+            speech_set="1"
+            shift 2
+            ;;
+        --emotion)
+            if (($# < 2)); then
+                echo "Missing value for --emotion." >&2
+                exit 2
+            fi
+            test_emotion="$2"
+            emotion_set="1"
+            shift 2
+            ;;
+        --gesture)
+            if (($# < 2)); then
+                echo "Missing value for --gesture." >&2
+                exit 2
+            fi
+            test_gesture="$2"
+            gesture_set="1"
+            shift 2
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "Unknown argument: $1" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
+done
+
+if [[ -t 0 && -t 1 ]]; then
+    if [[ -z "${speech_set}" ]]; then
+        read -r -e -p "What should QTrobot say? [${test_speech}] " speech_input
+        if [[ -n "${speech_input}" ]]; then
+            test_speech="${speech_input}"
+        fi
+    fi
+    if [[ -z "${emotion_set}" ]]; then
+        read -r -e -p "Which emotion should QTrobot show? [${test_emotion}] " emotion_input
+        if [[ -n "${emotion_input}" ]]; then
+            test_emotion="${emotion_input}"
+        fi
+    fi
+    if [[ -z "${gesture_set}" ]]; then
+        read -r -e -p "Which gesture should QTrobot do? [${test_gesture}] " gesture_input
+        if [[ -n "${gesture_input}" ]]; then
+            test_gesture="${gesture_input}"
+        fi
+    fi
+fi
+
+if [[ -z "${test_speech//[[:space:]]/}" ]]; then
+    echo "Speech text cannot be empty." >&2
+    exit 2
+fi
+if [[ -z "${test_emotion//[[:space:]]/}" ]]; then
+    echo "Emotion name cannot be empty." >&2
+    exit 2
+fi
+if [[ -z "${test_gesture//[[:space:]]/}" ]]; then
+    echo "Gesture name cannot be empty." >&2
+    exit 2
+fi
+
+export QTROBOT_TEST_SPEECH="${test_speech}"
+export QTROBOT_TEST_EMOTION="${test_emotion}"
+export QTROBOT_TEST_GESTURE="${test_gesture}"
 
 if [[ ! -f "${ros_setup}" ]]; then
     echo "ROS setup file not found: ${ros_setup}" >&2
@@ -36,11 +141,10 @@ if [[ ! -x "${python_bin}" ]]; then
     exit 1
 fi
 
-export QTROBOT_TEST_SPEECH="${QTROBOT_TEST_SPEECH:-Hello, this is a QTrobot speech test.}"
-export QTROBOT_TEST_EMOTION="${QTROBOT_TEST_EMOTION:-QT/happy}"
-export QTROBOT_TEST_GESTURE="${QTROBOT_TEST_GESTURE:-QT/happy}"
-
 echo "Testing QTrobot speech, emotion, and gesture services."
+echo "Speech: ${QTROBOT_TEST_SPEECH}"
+echo "Emotion: ${QTROBOT_TEST_EMOTION}"
+echo "Gesture: ${QTROBOT_TEST_GESTURE}"
 echo "Ensure the robot's arms and surrounding area are clear."
 echo "Using Python: ${python_bin}"
 
