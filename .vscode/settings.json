@@ -12,5 +12,9 @@
         "install": true,
         "log": true
     },
-    "cmake.sourceDirectory": "/home/qtrobot/Desktop/Third Year Projects/Rayyan/qtrobot_program/src"
+    "cmake.sourceDirectory": "/home/qtrobot/Desktop/Third Year Projects/Rayyan/qtrobot_program/src",
+    "chat.tools.terminal.autoApprove": {
+        "rostopic": true,
+        "rosnode": true
+    }
 }

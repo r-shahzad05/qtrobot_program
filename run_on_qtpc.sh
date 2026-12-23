@@ -53,6 +53,7 @@ check_setup() {
     source "${ros_setup}"
     source "${qtrobot_setup}"
     source "${catkin_setup}"
+    export ROS_MASTER_URI="${ROS_MASTER_URI:-http://QTRP.local:11311}"
 
     if ! command -v rostopic >/dev/null 2>&1; then
         echo "rostopic is unavailable; ensure ROS 1 is installed and sourced." >&2

@@ -8,7 +8,7 @@ qtrobot_setup="${QTROBOT_SETUP:-${HOME}/catkin_ws/install_isolated/setup.bash}"
 requested_ros_master_uri="${ROS_MASTER_URI:-}"
 test_speech="${QTROBOT_TEST_SPEECH:-Hello, this is a QTrobot speech test.}"
 test_emotion="${QTROBOT_TEST_EMOTION:-QT/happy}"
-test_gesture="${QTROBOT_TEST_GESTURE:-QT/wave}"
+test_gesture="${QTROBOT_TEST_GESTURE:-hi}"
 speech_set="${QTROBOT_TEST_SPEECH:+1}"
 emotion_set="${QTROBOT_TEST_EMOTION:+1}"
 gesture_set="${QTROBOT_TEST_GESTURE:+1}"
@@ -135,7 +135,7 @@ export _QTPC_INDIVIDUAL_TESTS_ROS_SOURCED=1
 if [[ -n "${requested_ros_master_uri}" ]]; then
     export ROS_MASTER_URI="${requested_ros_master_uri}"
 else
-    export ROS_MASTER_URI="${ROS_MASTER_URI:-http://localhost:11311}"
+    export ROS_MASTER_URI="${ROS_MASTER_URI:-http://QTRP.local:11311}"
 fi
 
 if [[ -n "${QTROBOT_PYTHON:-}" ]]; then
@@ -153,7 +153,7 @@ if [[ ! -x "${python_bin}" ]]; then
     exit 1
 fi
 
-echo "Testing QTrobot speech, emotion, and gesture services."
+echo "Testing QTrobot speech, emotion, and gesture simultaneously."
 echo "Speech: ${QTROBOT_TEST_SPEECH}"
 echo "Emotion: ${QTROBOT_TEST_EMOTION}"
 echo "Gesture: ${QTROBOT_TEST_GESTURE}"
@@ -254,12 +254,13 @@ if ! rosservice list >/dev/null 2>&1; then
     exit 1
 fi
 
+service_list="$(rosservice list)"
 missing_services=()
 for service in \
     "/qt_robot/speech/say" \
     "/qt_robot/emotion/show" \
     "/qt_robot/gesture/play"; do
-    if rosservice info "${service}" >/dev/null 2>&1; then
+    if grep -Fxq "${service}" <<<"${service_list}"; then
         echo "ROS service available: ${service}"
     else
         echo "ROS service unavailable: ${service}" >&2

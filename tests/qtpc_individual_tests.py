@@ -4,6 +4,7 @@ import argparse
 import os
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -35,6 +36,7 @@ def source_ros_environment():
     )
     shell_script = (
         'set -e\n'
+        'export ROS_MASTER_URI="${ROS_MASTER_URI:-http://QTRP.local:11311}"\n'
         'source "$1"\n'
         'source "$2"\n'
         'export _QTPC_INDIVIDUAL_TESTS_ROS_SOURCED=1\n'
@@ -125,21 +127,34 @@ def test_actions():
         (
             "Gesture",
             robot.show_gesture,
-            os.environ.get("QTROBOT_TEST_GESTURE", "QT/wave"),
+            os.environ.get("QTROBOT_TEST_GESTURE", "hi"),
         ),
     )
     failures = 0
 
-    for name, action, value in actions:
-        result = action(value)
-        if result is None:
-            fail(name, "action service unavailable")
-            failures += 1
-        elif not result.status:
-            fail(name, "action service returned unsuccessful status")
-            failures += 1
-        else:
-            ok(name, "action completed successfully")
+    with ThreadPoolExecutor(max_workers=len(actions)) as executor:
+        futures = {
+            executor.submit(action, value): name
+            for name, action, value in actions
+        }
+
+        for future in as_completed(futures):
+            name = futures[future]
+            try:
+                result = future.result()
+            except (rospy.ROSException, rospy.ServiceException) as error:
+                fail(name, str(error))
+                failures += 1
+                continue
+
+            if result is None:
+                fail(name, "action service unavailable")
+                failures += 1
+            elif not result.status:
+                fail(name, "action service returned unsuccessful status")
+                failures += 1
+            else:
+                ok(name, "action completed successfully")
 
     if failures:
         raise SystemExit(1)
