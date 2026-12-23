@@ -5,6 +5,7 @@ import numpy as np
 import tensorflow as tf
 from deepface import DeepFace
 import math
+import time
 
 import rospy
 from std_msgs.msg import String, Float64MultiArray
@@ -30,6 +31,8 @@ class QT_camera_ops:
         self.head_pitch_limit = rospy.get_param("~head_pitch_limit_rad")
         self.head_yaw_sign = rospy.get_param("~head_yaw_sign", 1.0)
         self.head_pitch_sign = rospy.get_param("~head_pitch_sign", 1.0)
+        self.move_face = 0.25
+        self.face_time = time.time()
 
     def look(self, region, width, height):
         x = region["x"] + region["w"] / 2.0
@@ -98,7 +101,11 @@ class QT_camera_ops:
 
         if closest:
             region = closest.get("region", {})
-            self.look(region, cols, rows)
+
+            if time.time() >= self.face_time + self.move_face:
+                self.look(region, cols, rows)
+                self.face_time = time.time()
+            
             emotion = closest.get("dominant_emotion")
             if emotion:
                 self.face_pub.publish(String(data=emotion))
