@@ -41,8 +41,14 @@ class QT_camera_ops:
         yaw = self.head_yaw_sign * math.atan((x - width / 2.0) / fx)
         pitch = self.head_pitch_sign * math.atan((height / 2.0 - y) / fy)
 
-        yaw = max(-self.head_yaw_limit, min(self.head_yaw_limit, yaw))
-        pitch = max(-self.head_pitch_limit, min(self.head_pitch_limit, pitch))
+        yaw = math.degrees(yaw)
+        pitch = math.degrees(pitch)
+
+        yaw_limit = math.degrees(self.head_yaw_limit)
+        pitch_limit = math.degrees(self.head_pitch_limit)
+
+        yaw = max(-yaw_limit, min(yaw_limit, yaw))
+        pitch = max(-pitch_limit, min(pitch_limit, pitch))
 
         self.head_pub.publish(Float64MultiArray(data=[yaw, pitch]))
 
