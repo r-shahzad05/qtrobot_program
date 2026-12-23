@@ -8,14 +8,21 @@ python_bin="${QTROBOT_PYTHON:-python3}"
 image_topic="${CAMERA_IMAGE_TOPIC:-/camera/color/image_raw}"
 test_duration="${CAMERA_TEST_DURATION:-30}"
 camera_preview="${CAMERA_PREVIEW:-1}"
+camera_hfov_rad="${CAMERA_HFOV_RAD:-}"
+camera_vfov_rad="${CAMERA_VFOV_RAD:-}"
+head_yaw_limit_rad="${HEAD_YAW_LIMIT_RAD:-}"
+head_pitch_limit_rad="${HEAD_PITCH_LIMIT_RAD:-}"
+head_yaw_sign="${HEAD_YAW_SIGN:-1.0}"
+head_pitch_sign="${HEAD_PITCH_SIGN:-1.0}"
 
 usage() {
     cat <<'EOF'
 Usage: ./test_camera_qtpc.sh
 
 Runs QT_camera_ops on the QTPC using its ROS 1 camera topic and reports
-emotions published to /qt_deep_face/faces. Look toward the camera during the
-test. The test exits unsuccessfully if no emotion is received before timeout.
+emotions published to /qt_deep_face/faces. It also commands QTrobot's head to
+look toward the largest detected face. The test exits unsuccessfully if no
+emotion is received before timeout.
 
 Environment:
   ROS_SETUP             ROS 1 setup file (default: /opt/ros/noetic/setup.bash)
@@ -25,6 +32,12 @@ Environment:
   CAMERA_IMAGE_TOPIC    Input image topic (default: /camera/color/image_raw)
   CAMERA_TEST_DURATION  Timeout in seconds (default: 30)
   CAMERA_PREVIEW        Set to 1 for a preview window (default: 1), or 0 to disable
+  CAMERA_HFOV_RAD       Calibrated camera horizontal field of view in radians (required)
+  CAMERA_VFOV_RAD       Calibrated camera vertical field of view in radians (required)
+  HEAD_YAW_LIMIT_RAD    Safe absolute head-yaw offset in radians (required)
+  HEAD_PITCH_LIMIT_RAD  Safe absolute head-pitch offset in radians (required)
+  HEAD_YAW_SIGN         Set to -1.0 to reverse yaw direction (default: 1.0)
+  HEAD_PITCH_SIGN       Set to -1.0 to reverse pitch direction (default: 1.0)
 EOF
 }
 
@@ -78,11 +91,18 @@ export PYTHONPATH="${project_root}/src${PYTHONPATH:+:${PYTHONPATH}}"
 export CAMERA_IMAGE_TOPIC="${image_topic}"
 export CAMERA_TEST_DURATION="${test_duration}"
 export CAMERA_PREVIEW="${camera_preview}"
+export CAMERA_HFOV_RAD="${camera_hfov_rad}"
+export CAMERA_VFOV_RAD="${camera_vfov_rad}"
+export HEAD_YAW_LIMIT_RAD="${head_yaw_limit_rad}"
+export HEAD_PITCH_LIMIT_RAD="${head_pitch_limit_rad}"
+export HEAD_YAW_SIGN="${head_yaw_sign}"
+export HEAD_PITCH_SIGN="${head_pitch_sign}"
 
 echo "Testing QT_camera_ops on ${image_topic} for up to ${test_duration} seconds."
-echo "Look toward the camera. Emotions will be printed as they arrive."
+echo "The robot head will move to track the largest detected face."
 
 "${python_bin}" - <<'PY'
+import math
 import os
 import time
 
@@ -108,6 +128,51 @@ preview_error = [None]
 
 preview_bridge = CvBridge() if preview and cv2 is not None else None
 
+parameter_values = {
+    "camera_hfov_rad": os.environ["CAMERA_HFOV_RAD"],
+    "camera_vfov_rad": os.environ["CAMERA_VFOV_RAD"],
+    "head_yaw_limit_rad": os.environ["HEAD_YAW_LIMIT_RAD"],
+    "head_pitch_limit_rad": os.environ["HEAD_PITCH_LIMIT_RAD"],
+    "head_yaw_sign": os.environ["HEAD_YAW_SIGN"],
+    "head_pitch_sign": os.environ["HEAD_PITCH_SIGN"],
+}
+missing_parameters = [
+    name
+    for name in (
+        "camera_hfov_rad",
+        "camera_vfov_rad",
+        "head_yaw_limit_rad",
+        "head_pitch_limit_rad",
+    )
+    if not parameter_values[name]
+]
+if missing_parameters:
+    environment_names = ", ".join(name.upper() for name in missing_parameters)
+    raise SystemExit(
+        "Set the required calibration values in radians: "
+        f"{environment_names}."
+    )
+try:
+    parameter_values = {
+        name: float(value) for name, value in parameter_values.items()
+    }
+except ValueError as error:
+    raise SystemExit(
+        "Camera FOV, head limits, and direction signs must be numeric radians."
+    ) from error
+
+for name in ("camera_hfov_rad", "camera_vfov_rad"):
+    value = parameter_values[name]
+    if not math.isfinite(value) or not 0.0 < value < math.pi:
+        raise SystemExit(f"{name} must be a finite value between 0 and pi.")
+for name in ("head_yaw_limit_rad", "head_pitch_limit_rad"):
+    value = parameter_values[name]
+    if not math.isfinite(value) or value <= 0.0:
+        raise SystemExit(f"{name} must be a positive finite value.")
+for name in ("head_yaw_sign", "head_pitch_sign"):
+    if parameter_values[name] not in (-1.0, 1.0):
+        raise SystemExit(f"{name} must be either 1.0 or -1.0.")
+
 
 def report_emotion(message):
     received.append(message.data)
@@ -126,6 +191,8 @@ def preview_camera_frame(message):
 
 
 rospy.init_node("qt_camera_operations_test", anonymous=True)
+for name, value in parameter_values.items():
+    rospy.set_param(f"~{name}", value)
 camera = QT_camera_ops()
 if image_topic != "/camera/color/image_raw":
     camera.image_sub.unregister()

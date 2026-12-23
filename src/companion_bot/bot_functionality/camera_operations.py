@@ -38,8 +38,8 @@ class QT_camera_ops:
         fx = width / (2.0 * math.tan(self.camera_hfov / 2.0))
         fy = height / (2.0 * math.tan(self.camera_vfov / 2.0))
 
-        yaw = self.head_yaw_sign * math.tan((x - width / 2.0) / fx)
-        pitch = self.head_pitch_sign * math.tan((height / 2.0 - y) / fy)
+        yaw = self.head_yaw_sign * math.atan((x - width / 2.0) / fx)
+        pitch = self.head_pitch_sign * math.atan((height / 2.0 - y) / fy)
 
         yaw = max(-self.head_yaw_limit, min(self.head_yaw_limit, yaw))
         pitch = max(-self.head_pitch_limit, min(self.head_pitch_limit, pitch))

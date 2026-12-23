@@ -10,9 +10,9 @@ usage() {
     cat <<'EOF'
 Usage: ./test_camera_laptop.sh
 
-Runs the unchanged QT_camera_ops logic against a local webcam. Small in-memory
-ROS 1/CvBridge stand-ins provide the ROS interfaces; no ROS installation or
-master is needed. Emotions from the largest detected face are printed.
+Runs QT_camera_ops against a local webcam. Small in-memory ROS 1/CvBridge
+stand-ins provide the ROS interfaces; no ROS installation or master is needed.
+Emotions from the largest detected face are printed; head commands are mocked.
 
 Environment:
   PYTHON_BIN            Python executable (default: .venv/bin/python if present,
@@ -65,6 +65,11 @@ class LocalString:
         self.data = data
 
 
+class LocalFloat64MultiArray:
+    def __init__(self, data=None):
+        self.data = data or []
+
+
 class LocalPublisher:
     def __init__(self, topic):
         self.topic = topic
@@ -89,6 +94,14 @@ class LocalCvBridge:
 emotions = []
 rospy = types.ModuleType("rospy")
 rospy.get_time = time.time
+rospy.get_param = lambda name, default=None: {
+    "~camera_hfov_rad": 1.0,
+    "~camera_vfov_rad": 1.0,
+    "~head_yaw_limit_rad": 0.5,
+    "~head_pitch_limit_rad": 0.5,
+    "~head_yaw_sign": 1.0,
+    "~head_pitch_sign": 1.0,
+}.get(name, default)
 rospy.logerr = lambda message: print(f"ERROR: {message}", file=sys.stderr)
 rospy.Publisher = lambda topic, *_args, **_kwargs: LocalPublisher(topic)
 rospy.Subscriber = lambda *_args, **_kwargs: object()
@@ -97,6 +110,7 @@ sys.modules["rospy"] = rospy
 std_msgs = types.ModuleType("std_msgs")
 std_msgs_msg = types.ModuleType("std_msgs.msg")
 std_msgs_msg.String = LocalString
+std_msgs_msg.Float64MultiArray = LocalFloat64MultiArray
 std_msgs.msg = std_msgs_msg
 sys.modules["std_msgs"] = std_msgs
 sys.modules["std_msgs.msg"] = std_msgs_msg

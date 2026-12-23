@@ -54,11 +54,16 @@ Run the ROS-backed camera test on QTPC with:
 ```
 
 It sources ROS 1 and the QTrobot workspace, listens to
-`/camera/color/image_raw`, and checks that an emotion is published to
-`/qt_deep_face/faces`. Set `ROS_SETUP`, `CATKIN_SETUP`, `QTROBOT_PYTHON`,
-`CAMERA_IMAGE_TOPIC`, or `CAMERA_TEST_DURATION` to override its defaults.
-The test opens a `QTPC Camera Test` preview window by default; set
-`CAMERA_PREVIEW=0` to disable it.
+`/camera/color/image_raw`, checks that an emotion is published to
+`/qt_deep_face/faces`, and commands the head toward the largest detected face.
+Set `ROS_SETUP`, `CATKIN_SETUP`, `QTROBOT_PYTHON`, `CAMERA_IMAGE_TOPIC`, or
+`CAMERA_TEST_DURATION` to override its defaults. The head tracking requires
+`CAMERA_HFOV_RAD`, `CAMERA_VFOV_RAD`, `HEAD_YAW_LIMIT_RAD`, and
+`HEAD_PITCH_LIMIT_RAD`, set from the camera calibration and the QTrobot's safe
+joint limits. All four values are in radians. Optionally set
+`HEAD_YAW_SIGN=-1.0` or `HEAD_PITCH_SIGN=-1.0` if the corresponding motion
+direction is reversed. The test opens a `QTPC Camera Test` preview window by
+default; set `CAMERA_PREVIEW=0` to disable it.
 
 On a laptop, run:
 
