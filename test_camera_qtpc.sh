@@ -6,14 +6,14 @@ ros_setup="${ROS_SETUP:-/opt/ros/noetic/setup.bash}"
 catkin_setup="${CATKIN_SETUP:-${HOME}/catkin_ws/install_isolated/setup.bash}"
 python_bin="${QTROBOT_PYTHON:-python3}"
 image_topic="${CAMERA_IMAGE_TOPIC:-/camera/color/image_raw}"
-test_duration="${CAMERA_TEST_DURATION:-30}"
+test_duration="${CAMERA_TEST_DURATION:-1000000}"
 camera_preview="${CAMERA_PREVIEW:-1}"
 camera_hfov_rad="${CAMERA_HFOV_RAD:-1.0}"
 camera_vfov_rad="${CAMERA_VFOV_RAD:-1.0}"
 head_yaw_limit_rad="${HEAD_YAW_LIMIT_RAD:-1.0}"
 head_pitch_limit_rad="${HEAD_PITCH_LIMIT_RAD:-1.0}"
-head_yaw_sign="${HEAD_YAW_SIGN:-1.0}"
-head_pitch_sign="${HEAD_PITCH_SIGN:-1.0}"
+head_yaw_sign="${HEAD_YAW_SIGN:--1.0}"
+head_pitch_sign="${HEAD_PITCH_SIGN:--1.0}"
 
 usage() {
     cat <<'EOF'

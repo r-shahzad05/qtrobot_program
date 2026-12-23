@@ -31,7 +31,7 @@ class QT_camera_ops:
         self.head_pitch_limit = rospy.get_param("~head_pitch_limit_rad")
         self.head_yaw_sign = rospy.get_param("~head_yaw_sign", 1.0)
         self.head_pitch_sign = rospy.get_param("~head_pitch_sign", 1.0)
-        self.move_face = 0.25
+        self.move_face = 1.25
         self.face_time = time.time()
 
     def look(self, region, width, height):
