@@ -1,0 +1,32 @@
+[ERROR] [1798040560.567606]: bad callback: <bound method QT_camera_ops.image_call of <companion_bot.bot_functionality.camera_operations.QT_camera_ops object at 0xffffb1f655e0>>
+Traceback (most recent call last):
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/topics.py", line 750, in _invoke_callback
+    cb(msg)
+  File "/home/qtrobot/Desktop/Third Year Projects/Rayyan/qtrobot_program/src/companion_bot/bot_functionality/camera_operations.py", line 86, in image_call
+    self.image_pub.publish(self.bridge.cv2_to_imgmsg(cv_image, "bgr8"))
+  File "/opt/ros/noetic/lib/python3/dist-packages/cv_bridge/core.py", line 266, in cv2_to_imgmsg
+    if self.cvtype_to_name[self.encoding_to_cvtype2(encoding)] != cv_type:
+KeyError: 16
+
+[ERROR] [1798040560.961152]: Deepface analysis failed, 'type' object is not subscriptable
+[ERROR] [1798040560.966357]: bad callback: <bound method QT_camera_ops.image_call of <companion_bot.bot_functionality.camera_operations.QT_camera_ops object at 0xffffb1f655e0>>
+Traceback (most recent call last):
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/topics.py", line 750, in _invoke_callback
+    cb(msg)
+  File "/home/qtrobot/Desktop/Third Year Projects/Rayyan/qtrobot_program/src/companion_bot/bot_functionality/camera_operations.py", line 86, in image_call
+    self.image_pub.publish(self.bridge.cv2_to_imgmsg(cv_image, "bgr8"))
+  File "/opt/ros/noetic/lib/python3/dist-packages/cv_bridge/core.py", line 266, in cv2_to_imgmsg
+    if self.cvtype_to_name[self.encoding_to_cvtype2(encoding)] != cv_type:
+KeyError: 16
+
+[ERROR] [1798040561.264771]: Deepface analysis failed, 'type' object is not subscriptable
+[ERROR] [1798040561.270752]: bad callback: <bound method QT_camera_ops.image_call of <companion_bot.bot_functionality.camera_operations.QT_camera_ops object at 0xffffb1f655e0>>
+Traceback (most recent call last):
+  File "/opt/ros/noetic/lib/python3/dist-packages/rospy/topics.py", line 750, in _invoke_callback
+    cb(msg)
+  File "/home/qtrobot/Desktop/Third Year Projects/Rayyan/qtrobot_program/src/companion_bot/bot_functionality/camera_operations.py", line 86, in image_call
+    self.image_pub.publish(self.bridge.cv2_to_imgmsg(cv_image, "bgr8"))
+  File "/opt/ros/noetic/lib/python3/dist-packages/cv_bridge/core.py", line 266, in cv2_to_imgmsg
+    if self.cvtype_to_name[self.encoding_to_cvtype2(encoding)] != cv_type:
+KeyError: 16
+
