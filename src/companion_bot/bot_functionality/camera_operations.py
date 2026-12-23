@@ -82,12 +82,7 @@ class QT_camera_ops:
         face_found = len(faces) > 0
 
         if not face_found:
-            try:
-                self.image_pub.publish(self.bridge.cv2_to_imgmsg(cv_image, "bgr8"))
-            
-            except CvBridgeError as e:
-                rospy.logerr(str(e))
-            
+            self.image_pub.publish(data)
             return
 
         if isinstance(faces, dict):

@@ -6,7 +6,7 @@ ros_setup="${ROS_SETUP:-/opt/ros/noetic/setup.bash}"
 catkin_setup="${CATKIN_SETUP:-${HOME}/catkin_ws/install_isolated/setup.bash}"
 python_bin="${QTROBOT_PYTHON:-python3}"
 image_topic="${CAMERA_IMAGE_TOPIC:-/camera/color/image_raw}"
-test_duration="${CAMERA_TEST_DURATION:-1000000}"
+test_duration="${CAMERA_TEST_DURATION:-30}"
 camera_preview="${CAMERA_PREVIEW:-1}"
 camera_hfov_rad="${CAMERA_HFOV_RAD:-1.0}"
 camera_vfov_rad="${CAMERA_VFOV_RAD:-1.0}"
@@ -113,9 +113,18 @@ from cv_bridge import CvBridge, CvBridgeError
 
 try:
     import cv2
-except ImportError:
-    cv2 = None
-    print("WARNING: OpenCV is unavailable; the camera preview is disabled.", flush=True)
+except ImportError as error:
+    raise SystemExit(
+        "OpenCV is required by DeepFace. Install requirements-face-detection.txt "
+        "in the QTROBOT_PYTHON environment."
+    ) from error
+
+if not hasattr(cv2, "dnn") or not hasattr(cv2.dnn, "readNetFromCaffe"):
+    raise SystemExit(
+        "The active OpenCV installation lacks cv2.dnn.readNetFromCaffe, "
+        "required by the SSD face detector. Install opencv-contrib-python "
+        "in the QTROBOT_PYTHON environment."
+    )
 
 from companion_bot.bot_functionality.camera_operations import QT_camera_ops
 

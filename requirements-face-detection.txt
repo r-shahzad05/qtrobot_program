@@ -1,5 +1,5 @@
 deepface
-opencv-python
+opencv-contrib-python<5
 numpy
 ollama
 vosk
