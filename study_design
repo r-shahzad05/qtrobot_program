@@ -1,121 +1,135 @@
 Uses the ROS enviornment
 
-https://github.com/luxai-qtrobot/tutorials/tree/master/examples
-example codes for different functions
+- https://github.com/luxai-qtrobot/tutorials/tree/master/examples
+  example codes for different functions
 
-need ubuntu to make it work so lab vm
-Conversation history is supported officially but is outdated/ can bbe done witho both online and offline llms
-uses visk or riva for the speech recognition engine
-https://github.com/luxai-qtrobot/tutorials/tree/master/examples/conversation_with_memory
+- need ubuntu to make it work so lab vm
+- Conversation history is supported officially but is outdated/ can bbe done witho both online and offline llms
+- uses visk or riva for the speech recognition engine
+- https://github.com/luxai-qtrobot/tutorials/tree/master/examples/conversation_with_memory
+- https://github.com/luxai-qtrobot/tutorials/tree/master/examples
 
-https://github.com/luxai-qtrobot/tutorials/tree/master/examples
+- maybe do emotions using deepface
+- qtrobot can take pictures
+- https://docs.luxai.com/docs/modules/camera
 
+## Article on older adults perceptions on chatbots
 
-maybe do emotions using deepface
-qtrobot can take pictures
-https://docs.luxai.com/docs/modules/camera
-
-Article on older adults perceptions on chatbots
-Enam, M. A., Murmu, C., & Dixon, E. (2025). 
-“Artificial Intelligence - Carrying us into the Future”: A Study of Older Adults’ Perceptions of LLM-Based Chatbots. 
-International Journal of Human–Computer Interaction, 41(21), 13747–13770. 
+Enam, M. A., Murmu, C., & Dixon, E. (2025).
+“Artificial Intelligence - Carrying us into the Future”: A Study of Older Adults’ Perceptions of LLM-Based Chatbots.
+International Journal of Human–Computer Interaction, 41(21), 13747–13770.
 https://doi.org/10.1080/10447318.2025.2476710
 
 Numerous independent studies have provided evidence indicating that both minor and severe depression are prevalent among individuals residing in nursing homes.
-Kramer, D., Allgaier, A.-K., Fejtkova, S., Mergl, R., & Hegerl, U. 
-(2009). Depression in Nursing Homes: Prevalence, recognition, and treatment. The International Journal of Psychiatry inMedicine, 39(4), 345–358. 
+
+Kramer, D., Allgaier, A.-K., Fejtkova, S., Mergl, R., & Hegerl, U.
+(2009). Depression in Nursing Homes: Prevalence, recognition, and treatment. The International Journal of Psychiatry inMedicine, 39(4), 345–358.
 https://doi.org/10.2190/PM.39.4.a
 
-Tesky, V. A., Schall, A., Schulze, U., Stangier, U., Oswald, F., Knopf, M., König, J., Blettner, M., Arens, E., & Pantel, J. (2019). 
-Depression in the nursing home: A cluster-randomized stepped-wedge study to probe the effectiveness of a novel case management approach to improve treatment (the DAVOS project). Trials, 20(1), 424. 
+Tesky, V. A., Schall, A., Schulze, U., Stangier, U., Oswald, F., Knopf, M., König, J., Blettner, M., Arens, E., & Pantel, J. (2019).
+Depression in the nursing home: A cluster-randomized stepped-wedge study to probe the effectiveness of a novel case management approach to improve treatment (the DAVOS project). Trials, 20(1), 424.
 https://doi.org/10.1186/s13063-019-3534-x
 
 World Health Organisation warns that loneliness is one of the problems that threaten the mental health of older people.
-World Health Organization. (2015). World report on ageing and health. 
+
+World Health Organization. (2015). World report on ageing and health.
 Geneva: WHO. https://apps.who.int/iris/bitstream/handle/10665/186463/9789240694811_eng.pdf?sequence=1
 
 Social isolation and loneliness have been linked to increased risk for heart disease and stroke, type 2 diabetes, depression and anxiety, addiction, suicidality and self-harm, dementia and early mortality by 26%
-CDC. (2023). Loneliness and social isolation linked to serious health conditions. 
+
+CDC. (2023). Loneliness and social isolation linked to serious health conditions.
 Available from https://www.cdc.gov/aging/publications/features/lonely-older-adults.html
 
-communication personas
+## communication personas
 
-research question could be what type of robot will create the strongest sense of companionship/connection
-with residents in a care home. Does baseline loneliness influence what the prefer
+research question could be what type of robot will create the strongest sense of companionship/connection with residents in a care home. Does baseline loneliness influence what the prefer
 
-study flows
+## study flows
 
-chatbot: elderly will have to initiate conversation and will have to steer the discussion/topics
-could be that during the study we give them a few scenarios like tell robot about your day.
-or tell robot what your plans are
-or tell robot about your family.
-will have conversation history.
-will ask participants if there is any important info they want the robot knowing before study to put into so that chat flows better
+### chatbot:
 
-reactionbot: elderly will initiate conversation. will not try to keep conversation going
-Only reacts with small sentences, gestures and sound effects and faces. The study will have the same as chatbot
-during the study we give them a few scenarios like tell robot about your day.
-or tell robot what your plans are
-or tell robot about your family.
+- elderly will have to initiate conversation and will have to steer the discussion/topics
+- could be that during the study we give them a few scenarios like tell robot about your day.
+- or tell robot what your plans are
+- or tell robot about your family.
+- will have conversation history.
+- will ask participants if there is any important info they want the robot knowing before study to put into so that chat flows better
 
-Storybot: robot will initiate and ask aboyut random stories from elderly.
-try to get the elderly to speak up and talk.
-Tell the robot to ask about stuff like first job or what their childhood was like
-robot will talk minimally and will not try to add to the conversation.
-will do sound effects to convey to particiapant that it is listening and gestures
-Go through two prompts with elderly and then ask about opinion
-will trac important info
+### reactionbot:
 
-checkinbot: will ask elderly throughout the dat how they are feeling
-dont really know how the study flow will be
+- elderly will initiate conversation. will not try to keep conversation going
+- Only reacts with small sentences, gestures and sound effects and faces. The study will have the same as chatbot
+- during the study we give them a few scenarios like tell robot about your day.
+- or tell robot what your plans are
+- or tell robot about your family.
 
-Coachbot: will have preloaded wellness excersises like breathing excersises or
-meditation excersies
-elderly will do them in the study, like 2-3 and see how they are feeling afterwards
-also ask how they are feeling before scale of 1-5
+### Storybot:
 
-Gamebot: have the robot and elderly play games
-elderly will initiate and they will play 2-3 pre selected games together
+- robot will initiate and ask aboyut random stories from elderly.
+- try to get the elderly to speak up and talk.
+- Tell the robot to ask about stuff like first job or what their childhood was like
+- robot will talk minimally and will not try to add to the conversation.
+- will do sound effects to convey to particiapant that it is listening and gestures
+- Go through two prompts with elderly and then ask about opinion
+- will trac important info
+
+### checkinbot:
+
+- will ask elderly throughout the dat how they are feeling
+- dont really know how the study flow will be
+
+### Coachbot:
+
+- will have preloaded wellness excersises like breathing excersises or meditation excersies
+- elderly will do them in the study, like 2-3 and see how they are feeling afterwards
+- also ask how they are feeling before scale of 1-5
+
+### Gamebot:
+
+- have the robot and elderly play games
+- elderly will initiate and they will play 2-3 pre selected games together
 
 all studies will ask the elderly how they are feeling before and after the study
 
 could be multiday so that the robots are fresh everyday and hey might not get tired of it after 1 session
 could influence results
 
-general flow though, will work in a single and multiday tests
+### general flow though, will work in a single and multiday tests
 
-Pre study prep
-Get them to take the UCLA 3 point measure test to grasp how lonely they feel
-interview them about what they get up to and how many people they talk/interact with in a day
-ask participants on their familiarity with chatbots/robots that they can talk too
+#### Pre study prep
 
+- Get them to take the UCLA 3 point measure test to grasp how lonely they feel
+- interview them about what they get up to and how many people they talk/interact with in a day
+- ask participants on their familiarity with chatbots/robots that they can talk too
 
 split participants into two group that will see the robots in different order
 
-first bot
-they go through 2-3 scenarios with the robot. depending on what bots we choose
-they do a questionnare afterwards about their feeling on the robot
+#### first bot
+
+- they go through 2-3 scenarios with the robot. depending on what bots we choose
+- they do a questionnare afterwards about their feeling on the robot
 
 there will be a break in between to reset and get the elderly back into a neutral state
 they will do a likert scale thing after each robot
 
-second bot
-they go through 2-3 scenarios with the robot. depending on what bots we choose
-they do a questionnare afterwards about their feeling on the robot
+#### second bot
 
-after study
-Give them the almere questionaree to see theor acceptance maybe shorten it to the questions that are relavant to experiment
-interview/focus group on their opinions on the bots in genral and how they feel
+- they go through 2-3 scenarios with the robot. depending on what bots we choose
+- they do a questionnare afterwards about their feeling on the robot
 
-likert scale will be
+#### after study
 
-enjoyment with the robot
-would they want to interact with it again
-how easy it was to talk/converse with the robot
-how relaxed they felt with the robot
-If they felt better after talking to it
-if the robot felt friendly
+- Give them the almere questionaree to see theor acceptance maybe shorten it to the questions that are relavant to experiment
+- interview/focus group on their opinions on the bots in genral and how they feel
 
+#### likert scale will be
+
+- enjoyment with the robot
+- would they want to interact with it again
+- how easy it was to talk/converse with the robot
+- how relaxed they felt with the robot
+- If they felt better after talking to it
+- if the robot felt friendly
 
 optional sentence they could write into about the robot
 
@@ -126,8 +140,7 @@ check the participants engegemnt and not it down. facial expressions and general
 
 ask them at the end which one they would prefer and why.
 
-
-Story bot locked down. Find literature about stories
+## Story bot locked down. Find literature about stories
 
 look at literature about technologies and elderly people
 what is missing and how will we fill that gap
@@ -135,88 +148,79 @@ story bot does that. the others do not
 
 do a survey for the elderly people and see what they are missing
 
-make a thing that tests vosk and deepseek on qtpc
-find emotions list.
-update it so that it adds the QT/ before emotion/gesture
-make a thing that interacts everything together.
-deepseek is very slow, make is faster
+- make a thing that tests vosk and deepseek on qtpc
+- find emotions list.
+- update it so that it adds the QT/ before emotion/gesture
+- make a thing that interacts everything together.
+- deepseek is very slow, make is faster
 
-Get literature for the survey
+## Get literature for the survey
 
 BRUGGENCATE, T.T., LUIJKX, K.G. and STURM, J. (2018) ‘Social needs of older people: a systematic literature review’, Ageing and Society, 38(9), pp. 1745–1770. doi:10.1017/S0144686X17000150.
 
-Social relations and social needs change with age. Theories explaining the changes in social relationships when people age are the social convoy model (SCM) of Antonucci 
+Social relations and social needs change with age. Theories explaining the changes in social relationships when people age are the social convoy model (SCM) of Antonucci
 
 the loss of work makes older adults focus more on close friends and relationships.
 
 On the other hand, evidence shows the positive effects on health and wellbeing of older people who stay socially active in community service and voluntary and productive social activities (Harlow and Cantor Reference Harlow and Cantor1996).
+
 Harlow, R. E., & Cantor, N. (1996). Still participating after all these years: A study of life task participation in later life. Journal of Personality and Social Psychology, 71(6), 1235–1249. https://doi.org/10.1037/0022-3514.71.6.1235
 
-Promote active involvement
+### Promote active involvement
 
-    • Involve older people in creating and implementing interventions.
+- Involve older people in creating and implementing interventions.
+- Focus on leisure activities and volunteer work: older people want to stay active and contribute.
+- Enable reciprocity: older people do not want to consume only.
 
-    • Focus on leisure activities and volunteer work: older people want to stay active and contribute.
+### Show respect
 
-    • Enable reciprocity: older people do not want to consume only.
+- Respect individual differences by assessing individual social needs.
+- Address the talents and skills of older people.Has context menu
+- Create intergenerational initiatives: older people prefer not to be treated as a separate group.
+- Focus on independence: older people want to stay active and independent as long as possible.
 
-• Show respect
+### Stimulate social contacts
 
-    • Respect individual differences by assessing individual social needs.
+- Focus on creating both close and peripheral relationships.
+- Stimulate neighbourhood initiatives: proximity and peripheral contacts with neighbours are highly appreciated and beneficial for wellbeing.
+- Facilitate (intergenerational) social meeting places such as pubs and churches.
 
-    • Address the talents and skills of older people.Has context menu
+### Sharing knowledge
 
-    • Create intergenerational initiatives: older people prefer not to be treated as a separate group.
+- Organisations providing care for older people and policy makers should be (made) aware of the importance of satisfying social needs.
+- Organisations providing care for older people and policy makers should be (made) aware of important characteristics of interventions aimed at satisfying the social needs of older adults, as mentioned before.
 
-    • Focus on independence: older people want to stay active and independent as long as possible.
-
-• Stimulate social contacts
-
-    • Focus on creating both close and peripheral relationships.
-
-    • Stimulate neighbourhood initiatives: proximity and peripheral contacts with neighbours are highly appreciated and beneficial for wellbeing.
-
-    • Facilitate (intergenerational) social meeting places such as pubs and churches.
-
-• Sharing knowledge
-
-    • Organisations providing care for older people and policy makers should be (made) aware of the importance of satisfying social needs.
-
-    • Organisations providing care for older people and policy makers should be (made) aware of important characteristics of interventions aimed at satisfying the social needs of older adults, as mentioned before.
-
-
-
-two types of loneliness: social and emotional loneliness. Social loneliness is the lack of an adequate social network, whereas emotional loneliness is the lack of a partner or close friend. 
+two types of loneliness: social and emotional loneliness. Social loneliness is the lack of an adequate social network, whereas emotional loneliness is the lack of a partner or close friend.
 Social loneliness can be considered the lack of a more peripheral network. Emotional loneliness, on the other hand, is the lack of a more intimate and close network
+
 de Jong Gierveld, J., van Tilburg, T. The shortened scale for general, emotional and social loneliness. GEEG 39, 4–15 (2008). https://doi.org/10.1007/BF03078118
 
-
 Reciprocity is highly valued by older adults. They want to receive and give friendship, companionship and love to intimate and peripheral relationships
+
 Gallagher, C. (2012). Connectedness in the Lives of Older People in Ireland: A Study of the Communal Participation of Older People in Two Geographic Localities. Irish Journal of Sociology, 20(1), 84-102. https://doi.org/10.7227/IJS.20.1.5
 
-Older adults want to have an active role in their whole environment, including their own social network, their neighbourhood and their community. 
+Older adults want to have an active role in their whole environment, including their own social network, their neighbourhood and their community.
 Service providers and policy makers must consider that a lack of meaning in life becomes one of the most pressing problems when people age
 
 be vague about what im doing/collecting
 
-dissertation sections
+## dissertation sections
 
-opening
-do a literature review section
-do design focus
-system architecture
-implementation within robot
-subsection on each module
-study design
-results/evaluation
-challenges dont go overboard
-discussion and conclusion
-discussion is engage back with literature to prove your point/put meaning in what you observed
-have a limitations on potential future work and on current thing
+- opening
+- do a literature review section
+- do design focus
+- system architecture
+- implementation within robot
+- subsection on each module
+- study design
+- results/evaluation
+- challenges dont go overboard
+- discussion and conclusion
+- discussion is engage back with literature to prove your point/put meaning in what you observed
+- have a limitations on potential future work and on current thing
 
 conclusion is paragraph at the end
 brief summary of what has been done
 what you did and got
 
-architecture
-
+## architecture
